@@ -1,14 +1,17 @@
 import type { EditorView } from '@codemirror/view';
-import { type Editor, getLanguage, MarkdownView, Menu, Notice, Plugin, type TFile } from 'obsidian';
+import { type Editor, getLanguage, MarkdownView, Menu, Notice, Plugin, requestUrl, type TFile } from 'obsidian';
 import { apagadas, DE_FABRICA, limpia, orden, PaginaDeAjustes, type Ajustes } from './ajustes';
 import { extension, logo, otraVez, siguiente, type Casa } from './editor';
+import type { Lengua } from './palma/modelo';
+import { guardaModelo, MODELOS, OtroArchivo, quitaModelos } from './modelos';
 import { cuantosAvisos, idiomaDe, noArrancaAqui, texto, type Clave, type Idioma } from './palma/textos';
 import { reglaQueSeApaga } from './palma/tipos';
 import { Motor } from './motor';
+import { Panel, PANEL, type CasaDelPanel } from './panel';
 
 const TOPE_IGNORADOS = 2000;
 
-export default class PalmaPlugin extends Plugin implements Casa {
+export default class PalmaPlugin extends Plugin implements Casa, CasaDelPanel {
   ajustes: Ajustes = DE_FABRICA;
   private motor: Motor | null = null;
   private caidas = 0;
@@ -16,12 +19,15 @@ export default class PalmaPlugin extends Plugin implements Casa {
   private barra: HTMLElement | null = null;
   private readonly cuentas = new Map<EditorView, number>();
   private pagina: PaginaDeAjustes | null = null;
+  private conElModelo = false;
 
   async onload(): Promise<void> {
     this.ajustes = limpia(await this.loadData());
     this.registerEditorExtension(extension(this));
     this.pagina = new PaginaDeAjustes(this.app, this);
     this.addSettingTab(this.pagina);
+
+    this.registerView(PANEL, (leaf) => new Panel(leaf, this));
 
     this.barra = this.addStatusBarItem();
     this.barra.addClass('mod-clickable', 'palma-barra');
@@ -31,6 +37,9 @@ export default class PalmaPlugin extends Plugin implements Casa {
     this.registerEvent(
       this.app.workspace.on('active-leaf-change', () => {
         this.pintaBarra();
+        // El panel sigue a la nota que se está viendo; al pasar a él mismo o a otra cosa, se queda como está.
+        const v = this.editorActivo();
+        if (v) this.paneles((p) => { p.sigueA(v); });
       }),
     );
     this.pintaBarra();
@@ -59,6 +68,11 @@ export default class PalmaPlugin extends Plugin implements Casa {
       editorCallback: (editor) => {
         this.siguiente(editor);
       },
+    });
+    this.addCommand({
+      id: 'a-fondo',
+      name: this.di('aFondoNota'),
+      editorCallback: () => void this.abrePanel(),
     });
     this.addCommand({
       id: 'nota',
@@ -116,7 +130,10 @@ export default class PalmaPlugin extends Plugin implements Casa {
   async cambia(c: Partial<Ajustes>): Promise<void> {
     const antes = this.idioma;
     this.ajustes = { ...this.ajustes, ...c };
-    if (this.idioma !== antes) this.ordenes();
+    if (this.idioma !== antes) {
+      this.ordenes();
+      this.paneles((p) => { p.monta(); });
+    }
     if (c.encendido && this.caidas > 3) {
       this.caidas = 0;
       this.motor = null;
@@ -127,6 +144,7 @@ export default class PalmaPlugin extends Plugin implements Casa {
 
   private repite(): void {
     for (const v of this.cuentas.keys()) v.dispatch({ effects: otraVez.of(null) });
+    this.paneles((p) => void p.revisa());
   }
 
   private aplica(): void {
@@ -143,6 +161,55 @@ export default class PalmaPlugin extends Plugin implements Casa {
 
   revisa(texto: string): ReturnType<Motor['revisa']> {
     return this.arranca().revisa(texto);
+  }
+
+  revisaAFondo(texto: string): ReturnType<Motor['revisa']> {
+    return this.arranca().revisa(texto, true);
+  }
+
+  lee(texto: string): ReturnType<Motor['lee']> {
+    return this.arranca().lee(texto);
+  }
+
+  // ─── los modelos pequeños ───
+
+  /** Los descarga de GitHub. Solo se llama cuando la persona pulsa «Descargar». */
+  bajaModelos(ls: Lengua[]): Promise<void> {
+    return this.poneModelo('modeloNoBaja', async () => {
+      for (const l of ls) await guardaModelo((await requestUrl({ url: MODELOS[l].url })).arrayBuffer);
+    });
+  }
+
+  abreModelo(f: File): Promise<void> {
+    return this.poneModelo('modeloNoGuarda', async () => {
+      await guardaModelo(await f.arrayBuffer());
+    });
+  }
+
+  quitaModelos(): Promise<void> {
+    return this.poneModelo('modeloNoGuarda', async () => {
+      await quitaModelos();
+    });
+  }
+
+  /** Hace una de esas tres cosas; de una en una. */
+  private async poneModelo(siFalla: Clave, f: () => Promise<void>): Promise<void> {
+    if (this.conElModelo) return;
+    this.conElModelo = true;
+    const nota = siFalla === 'modeloNoBaja' ? new Notice(this.di('descargando'), 0) : null;
+    try {
+      await f();
+      if (nota) new Notice(this.di('modeloEsta'));
+    } catch (e) {
+      console.warn('Palma: el modelo.', e);
+      new Notice(this.di(e instanceof OtroArchivo ? 'modeloMal' : e instanceof DOMException ? 'modeloNoGuarda' : siFalla), 10_000);
+    }
+    // Aunque falle el segundo, el primero ya está.
+    this.motor?.otroModelo();
+    this.paneles((p) => void p.revisa());
+    nota?.hide();
+    this.conElModelo = false;
+    this.pagina?.update();
   }
 
   ignorado(clave: string): boolean {
@@ -166,12 +233,33 @@ export default class PalmaPlugin extends Plugin implements Casa {
     this.pintaBarra();
   }
 
+  cambiado(vista: EditorView): void {
+    this.paneles((p) => { p.cambia(vista); });
+  }
+
   olvida(vista: EditorView): void {
     this.cuentas.delete(vista);
+    this.paneles((p) => { p.olvida(vista); });
     this.pintaBarra();
   }
 
   // ─── la barra y las órdenes ───
+
+  editorActivo(): EditorView | undefined {
+    return this.vista();
+  }
+
+  /** Los paneles abiertos: uno, o ninguno. Obsidian puede tener la hoja sin haber cargado aún la vista. */
+  private paneles(f: (p: Panel) => void): void {
+    for (const h of this.app.workspace.getLeavesOfType(PANEL)) if (h.view instanceof Panel) f(h.view);
+  }
+
+  private async abrePanel(): Promise<void> {
+    // Antes de abrirlo: después, la vista activa es él.
+    const v = this.editorActivo();
+    const h = await this.app.workspace.ensureSideLeaf(PANEL, 'right', { active: false, reveal: true });
+    if (h.view instanceof Panel) h.view.mira(v);
+  }
 
   private vista(editor?: Editor): EditorView | undefined {
     const e = editor ?? this.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
@@ -216,6 +304,7 @@ export default class PalmaPlugin extends Plugin implements Casa {
     const f = this.app.workspace.getActiveFile();
     if (this.ajustes.encendido && f?.extension === 'md') {
       m.addItem((i) => i.setTitle(this.di('siguiente')).setIcon('arrow-down').onClick(() => { this.siguiente(); }));
+      m.addItem((i) => i.setTitle(this.di('aFondo')).setIcon('list-checks').onClick(() => void this.abrePanel()));
       const calla: unknown = this.app.metadataCache.getFileCache(f)?.frontmatter?.palma;
       m.addItem((i) => i.setTitle(this.di(calla === false ? 'notaRevisa' : 'notaCalla')).setIcon('file-text').onClick(() => void this.cambiaNota(f)));
       m.addSeparator();

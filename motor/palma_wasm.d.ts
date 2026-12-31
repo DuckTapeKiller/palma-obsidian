@@ -9,9 +9,17 @@ export class Palma {
      */
     ajusta(apagadas: string, propias: string, solo_ingles: boolean, variedad: string, inglesas: boolean): void;
     /**
+     * Lo que sale de la respuesta del modelo a la frase `i`, en el mismo JSON.
+     */
+    avisos_hondos(i: number, respuesta: Float32Array | number[]): string;
+    /**
      * `datos`: el contenido de `languagetool.dat`. Si no se puede leer, Palma sigue sin él y lo dice.
      */
     completa(datos: Uint8Array | number[]): void;
+    /**
+     * Tras `revisa_a_fondo`, lo que hay que enseñarle al modelo pequeño: una frase por línea.
+     */
+    frases_hondas(): string;
     /**
      * Las palabras que se dan por buenas en ese trozo, una por línea.
      */
@@ -28,6 +36,10 @@ export class Palma {
      * Los trozos en inglés quedan apartados hasta la próxima revisión: `ingleses`, `ingles_texto`, `ingles_sitios` e `ingles_buenas`.
      */
     revisa(texto: string, markdown: boolean): string;
+    /**
+     * Como `revisa`, y además lo que se calla por no estar segura, con `dudoso: true`.
+     */
+    revisa_a_fondo(texto: string, markdown: boolean): string;
 }
 
 /**
@@ -39,13 +51,16 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_palma_free: (a: number, b: number) => void;
     readonly palma_ajusta: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+    readonly palma_avisos_hondos: (a: number, b: number, c: number, d: number) => [number, number];
     readonly palma_completa: (a: number, b: number, c: number) => [number, number];
+    readonly palma_frases_hondas: (a: number) => [number, number];
     readonly palma_ingles_buenas: (a: number, b: number) => [number, number];
     readonly palma_ingles_sitios: (a: number, b: number) => [number, number];
     readonly palma_ingles_texto: (a: number, b: number) => [number, number];
     readonly palma_ingleses: (a: number) => number;
     readonly palma_nuevo: (a: number, b: number) => [number, number, number];
     readonly palma_revisa: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly palma_revisa_a_fondo: (a: number, b: number, c: number, d: number) => [number, number];
     readonly reglas: () => [number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;

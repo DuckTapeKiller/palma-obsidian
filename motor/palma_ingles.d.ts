@@ -10,9 +10,25 @@ export class Ingles {
      */
     ajusta(apagadas: string, d: string): void;
     /**
+     * Lo que se saca de la respuesta del modelo a la frase `i`, en el mismo JSON que `revisa`.
+     */
+    avisos_hondos(i: number, respuesta: Float32Array | number[]): string;
+    /**
      * `datos`: el contenido de `languagetool-en.dat`. Si no se puede leer, el inglés sigue sin él y lo dice.
      */
     completa(datos: Uint8Array | number[]): void;
+    /**
+     * Las frases que esperan, una por línea, con las palabras separadas por un espacio.
+     */
+    frases_hondas(): string;
+    /**
+     * Empieza una revisión a fondo.
+     */
+    hondo_empieza(): void;
+    /**
+     * Prepara para el modelo las frases de un trozo, con los mismos datos que `revisa`.
+     */
+    hondo_prepara(texto: string, sitios: Uint32Array | number[], buenas: string): void;
     /**
      * `d`: GB, US, CA, AU o IN.
      */
@@ -29,7 +45,11 @@ export interface InitOutput {
     readonly __wbg_ingles_free: (a: number, b: number) => void;
     readonly ingles_acaba: (a: number) => void;
     readonly ingles_ajusta: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly ingles_avisos_hondos: (a: number, b: number, c: number, d: number) => [number, number];
     readonly ingles_completa: (a: number, b: number, c: number) => [number, number];
+    readonly ingles_frases_hondas: (a: number) => [number, number];
+    readonly ingles_hondo_empieza: (a: number) => void;
+    readonly ingles_hondo_prepara: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly ingles_nuevo: (a: number, b: number) => number;
     readonly ingles_revisa: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly __wbindgen_exn_store: (a: number) => void;

@@ -14,6 +14,8 @@ export interface Casa {
   ignora(clave: string): void;
   apaga(reglas: string[]): void;
   cuenta(vista: EditorView, cuantos: number): void;
+  /** Ha cambiado su texto, o tiene otra nota. */
+  cambiado(vista: EditorView): void;
   /** Este editor se ha cerrado. */
   olvida(vista: EditorView): void;
 }
@@ -21,7 +23,7 @@ export interface Casa {
 const PAUSA = 350;
 /** Lo que se espera antes de señalar la palabra que se está escribiendo. */
 const CALMA = 1200;
-const TRAZO: Record<Clase, string> = { ortografia: 'grafia', tildes: 'grafia', confusiones: 'frase', gramatica: 'frase', puntuacion: 'signo' };
+export const TRAZO: Record<Clase, string> = { ortografia: 'grafia', tildes: 'grafia', confusiones: 'frase', gramatica: 'frase', puntuacion: 'signo' };
 
 const pon = StateEffect.define<Aviso[]>();
 const abre = StateEffect.define<{ aviso: Aviso; foco: boolean } | null>();
@@ -29,6 +31,8 @@ const abre = StateEffect.define<{ aviso: Aviso; foco: boolean } | null>();
 export const otraVez = StateEffect.define<null>();
 
 const lineas = (d: Text): string => d.toString();
+/** Si la nota pide en sus propiedades que Palma no la revise. */
+export const callada = (texto: string): boolean => /^---\n(?:(?!---).*\n)*?palma: *(?:false|no)\s*\n/.test(texto.slice(0, 4000));
 
 /** Los avisos y sus subrayados, que viajan con el texto. */
 const campo = StateField.define<{ avisos: Aviso[]; marcas: DecorationSet }>({
@@ -180,9 +184,11 @@ function revisor(casa: Casa): Extension {
         // Desde ya, para que se le avise si el motor se cae antes de la primera revisión.
         casa.cuenta(vista, 0);
         this.luego(50);
+        casa.cambiado(vista);
       }
 
       update(u: ViewUpdate): void {
+        if (u.docChanged) casa.cambiado(this.vista);
         if (u.docChanged && u.transactions.some((t) => t.isUserEvent('input') || t.isUserEvent('delete'))) this.tecla = Date.now();
         if (u.docChanged || u.transactions.some((t) => t.effects.some((e) => e.is(otraVez)))) this.luego(PAUSA);
       }
@@ -207,7 +213,7 @@ function revisor(casa: Casa): Extension {
           return;
         }
         const texto = lineas(this.vista.state.doc);
-        const calla = !casa.activo() || /^---\n(?:(?!---).*\n)*?palma: *(?:false|no)\s*\n/.test(texto.slice(0, 4000));
+        const calla = !casa.activo() || callada(texto);
         this.ocupado = true;
         const todos = calla ? [] : await casa.revisa(texto);
         this.ocupado = false;
