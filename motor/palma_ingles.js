@@ -37,6 +37,27 @@ export class Ingles {
         wasm.ingles_ajusta(this.__wbg_ptr, ptr0, len0, ptr1, len1);
     }
     /**
+     * Lo que se saca de la respuesta del modelo a la frase `i`, en el mismo JSON que `revisa`.
+     * @param {number} i
+     * @param {Float32Array | number[]} respuesta
+     * @returns {string}
+     */
+    avisos_hondos(i, respuesta) {
+        let deferred3_0;
+        let deferred3_1;
+        try {
+            const val2 = +i;
+            const ptr0 = passArrayF32ToWasm0(respuesta, wasm.__wbindgen_malloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.ingles_avisos_hondos(this.__wbg_ptr, val2, ptr0, len0);
+            deferred3_0 = ret[0];
+            deferred3_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        }
+    }
+    /**
      * `datos`: el contenido de `languagetool-en.dat`. Si no se puede leer, el inglés sigue sin él y lo dice.
      * @param {Uint8Array | number[]} datos
      */
@@ -47,6 +68,51 @@ export class Ingles {
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
+    }
+    /**
+     * Las frases que esperan, una por línea, con las palabras separadas por un espacio.
+     * @returns {string}
+     */
+    frases_hondas() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.ingles_frases_hondas(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * Empieza una revisión a fondo.
+     */
+    hondo_empieza() {
+        wasm.ingles_hondo_empieza(this.__wbg_ptr);
+    }
+    /**
+     * Prepara para el modelo las frases de un trozo, con los mismos datos que `revisa`.
+     * @param {string} texto
+     * @param {Uint32Array | number[]} sitios
+     * @param {string} buenas
+     */
+    hondo_prepara(texto, sitios, buenas) {
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(texto, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray32ToWasm0(sitios, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(buenas, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.ingles_hondo_prepara(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
     }
     /**
      * `d`: GB, US, CA, AU o IN.
@@ -140,6 +206,14 @@ function getArrayU8FromWasm0(ptr, len) {
     return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
 }
 
+let cachedFloat32ArrayMemory0 = null;
+function getFloat32ArrayMemory0() {
+    if (cachedFloat32ArrayMemory0 === null || cachedFloat32ArrayMemory0.byteLength === 0) {
+        cachedFloat32ArrayMemory0 = new Float32Array(wasm.memory.buffer);
+    }
+    return cachedFloat32ArrayMemory0;
+}
+
 function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     if (len <= 12) {
@@ -197,6 +271,13 @@ function passArray32ToWasm0(arg, malloc) {
 function passArray8ToWasm0(arg, malloc) {
     const ptr = malloc(arg.length * 1, 1) >>> 0;
     getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
+function passArrayF32ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 4, 4) >>> 0;
+    getFloat32ArrayMemory0().set(arg, ptr / 4);
     WASM_VECTOR_LEN = arg.length;
     return ptr;
 }
@@ -276,6 +357,7 @@ let WASM_VECTOR_LEN = 0;
 let wasm;
 function __wbg_finalize_init(instance) {
     wasm = instance.exports;
+    cachedFloat32ArrayMemory0 = null;
     cachedUint32ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
     wasm.__wbindgen_start();

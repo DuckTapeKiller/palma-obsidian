@@ -9,6 +9,10 @@ export interface Aviso {
   propuestas: string[];
   /** Otras reglas inglesas que dicen lo mismo de lo mismo: se apagan con ella. */
   tambien?: string[];
+  /** Solo al revisar a fondo: puede que esté bien. */
+  dudoso?: boolean;
+  /** Lo dice el modelo pequeño. */
+  modelo?: boolean;
 }
 
 export type Clase = 'ortografia' | 'tildes' | 'confusiones' | 'gramatica' | 'puntuacion';
@@ -43,19 +47,31 @@ export const reglaQueSeApaga = (regla: string): string => ({ 'en:SpellCheck': 'e
 /** Las reglas inglesas sueltas que se han apagado desde una tarjeta. */
 export const inglesasApagadas = (reglas: Record<string, boolean>): string[] => Object.keys(reglas).filter((r) => esIngles(r) && reglas[r] === false).sort();
 
-/** «en:ModalOf» → «Modal of»; «en:THERE_S_MANY» → «There s many» */
+/** «en:ModalOf» → «Modal of»; «en:THERE_S_MANY» → «There s many»; «en:ModelAgreement» → «Agreement (thorough checks)» */
 export function nombreInglesa(regla: string): string {
+  if (/^en:Model[A-Z]/.test(regla)) return `${nombreInglesa(regla.replace('Model', ''))} (thorough checks)`;
   const t = regla.slice(3).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_+/g, ' ').trim().toLowerCase();
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
 /** Lo que las páginas piden al fondo de la extensión. */
 export type Peticion =
-  | { tipo: 'revisa'; texto: string; markdown: boolean }
+  | { tipo: 'revisa'; texto: string; markdown: boolean; fondo?: boolean }
+  /** Que el modelo pequeño lea otro rato. */
+  | { tipo: 'lee'; texto: string; markdown: boolean }
   | { tipo: 'reglas' }
   | { tipo: 'aprende'; palabra: string }
   | { tipo: 'apaga'; reglas: string[] }
   | { tipo: 'ignora'; clave: string }
   | { tipo: 'dominio' }
   | { tipo: 'cuenta'; cuantos: number }
+  /** De la ventanita: que se abra el panel en la página de esa pestaña. */
+  | { tipo: 'a-fondo'; tab: number }
   | { tipo: 'abre-ajustes' };
+
+/** Lo que el fondo de la extensión pide a la página, que puede tener varios marcos. */
+export type OrdenAPagina =
+  /** Contesta con su ficha el primero que tenga un texto. */
+  | { tipo: 'quien-tiene' }
+  /** A un marco, o al de esa ficha. Contesta si había un texto que revisar. */
+  | { tipo: 'abre-panel'; ficha?: string };

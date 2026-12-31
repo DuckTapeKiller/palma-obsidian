@@ -33,11 +33,33 @@ In the settings you can choose:
 - Spanish or English for the menus.
 - Which rules you want. Spanish rules can be turned off one by one and English rules by group; the card turns off any single rule.
 
-There are three commands: go to the next correction, check or ignore the current note, and turn Palma on or off. You can give each one a shortcut in **Settings → Hotkeys**. Ignoring a note adds `palma: false` to its properties.
+## Check a note thoroughly
+
+The command **Check this note thoroughly** opens a list with every correction in the note and adds the ones Palma is less sure of, marked as possible.
+
+For this list Palma can also use two small language models, one for Spanish and one for English, that read each whole sentence. They find mistakes the rules cannot see: a wrong preposition, a missing word, an agreement between words that are far apart.
+
+The models are not part of the plugin, because they would make it about 180 MB. You decide whether to download them:
+
+- The list offers the model for a language the first time it finds text in that language. Nothing is downloaded until you press **Download**. You can also do it in **Settings → Palma**.
+- Each model is one file of about 66 MB and is downloaded once, from [the `modelos` folder of this repository](modelos). Palma checks that the file is exactly the one it expects.
+- They are kept in Obsidian's own storage on that device, outside your vault, so they do not sync and each device downloads its own.
+- They run on your device. Your notes are never sent.
+- **Settings → Palma** also lets you remove them, or load the files yourself if a device has no connection.
+
+Without the models everything else works the same.
+
+## Commands
+
+There are four: check the note thoroughly, go to the next correction, check or ignore the current note, and turn Palma on or off. You can give each one a shortcut in **Settings → Hotkeys**. Ignoring a note adds `palma: false` to its properties.
 
 ## Privacy
 
-All the checking happens on your device, and it works offline. Palma makes no network requests, has no accounts and collects nothing. Your settings, the words you add and the corrections you ignore are saved in the plugin's own folder in your vault.
+All the checking happens on your device, and it works offline. Palma has no accounts and collects nothing.
+
+Palma uses the network for one thing only: downloading the two small models from `raw.githubusercontent.com` when you press the button. GitHub sees that download as it would any other, with your IP address. The request carries nothing from your notes or your vault.
+
+Your settings, the words you add and the corrections you ignore are saved in the plugin's own folder in your vault.
 
 The settings page has two links, to the source code and to [Ko-fi](https://ko-fi.com/ducktapekiller), where you can support Palma if you want to. Nothing in the plugin depends on it.
 
@@ -53,7 +75,8 @@ Palma has been tested in Obsidian on a Mac. It is allowed on phones and tablets,
 
 ## Limits
 
-- In a test of 697 Spanish mistakes, Palma finds about half.
+- In a test of 697 Spanish mistakes, Palma finds 385 as you write and 488 when you check a note thoroughly with the model.
+- What it marks as possible is often right as it stands. Read the sentence before you accept.
 - It does not judge style, tone or facts.
 - A short sentence in a language very close to Spanish, such as Portuguese, can be mistaken for Spanish.
 
@@ -82,4 +105,9 @@ Raise `version` in `manifest.json`. Then, on GitHub, open **Actions → Release*
 
 Palma's code is published under the [Apache 2.0](LICENSE) licence. The Spanish words and models (`palma.dat`) are under CC BY-SA 4.0, and the LanguageTool rules and dictionaries under [LGPL 2.1 or later](licencias/LICENSE-LanguageTool.txt).
 
-Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking and organised its Obsidian plugin in a way this one learnt from. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries, UniMorph, AnCora, Universal Dependencies and Wikipedia. [NOTICE](NOTICE) has the full credits.
+The two small models are derived from other people's work and carry their own terms:
+
+- **Spanish**: a cut-down [BETO](https://github.com/dccuchile/beto), by the University of Chile (CC BY 4.0), trained again on sentences from Tatoeba. It is published under CC BY 4.0. BETO's authors warn that they "are not sure that all the datasets used to train BETO have licenses compatible with CC BY 4.0 (specially for commercial use)". If you plan to use it commercially, check the original texts first.
+- **English**: [DistilBERT](https://huggingface.co/distilbert/distilbert-base-cased), by Hugging Face (Apache 2.0), trained again on UK Hansard, openly licensed news, Wikipedia and Tatoeba. It is published under CC BY-SA 4.0.
+
+Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking and organised its Obsidian plugin in a way this one learnt from. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries, UniMorph, AnCora, Universal Dependencies, Wikipedia and Tatoeba. [NOTICE](NOTICE) has the full credits.

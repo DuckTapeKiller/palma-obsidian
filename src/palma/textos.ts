@@ -13,6 +13,31 @@ const ES = {
   tapada: 'La página tapa o cambia esta tarjeta. Espera un momento y pulsa otra vez; si no, el diccionario y las reglas están también en los ajustes de Palma.',
   noCambia: 'Este editor no ha dejado hacer el cambio. Escríbelo a mano.',
   noGuarda: 'No se ha podido guardar. Recarga la página y vuelve a intentarlo.',
+  // La revisión a fondo
+  aFondo: 'Revisar a fondo',
+  aFondoAyuda: 'Abre una lista con todo, también lo dudoso',
+  aFondoTitulo: 'Revisión a fondo',
+  aFondoNota: 'Revisar a fondo esta nota',
+  posible: 'posible',
+  posibleAyuda: 'Lo que lleva «posible» puede estar bien: decide tú.',
+  revisando: 'Revisando…',
+  nadaAFondo: 'No hay nada que corregir.',
+  sinCampo: 'Pon el cursor en el texto que quieras revisar y vuelve a pulsar.',
+  sinNota: 'Abre una nota para revisarla.',
+  noRevisa: 'No se ha podido revisar. Vuelve a intentarlo.',
+  largo: 'Este texto es demasiado largo para revisarlo entero.',
+  // Los modelos pequeños
+  modelo: 'Modelos para revisar a fondo',
+  descarga: 'Descargar',
+  descargando: 'Descargando de GitHub… Puede tardar unos minutos.',
+  desdeArchivo: 'Usar un archivo',
+  quitaModelo: 'Quitar',
+  modeloEsta: 'Descarga terminada. Ya se usa al revisar a fondo.',
+  modeloMal: 'Ese archivo no es ninguno de los modelos de esta versión de Palma.',
+  modeloNoBaja: 'No se ha podido descargar. Vuelve a intentarlo más tarde o, si ya tienes el archivo, elige «Usar un archivo» en los ajustes.',
+  modeloNoGuarda: 'No se ha podido guardar. Comprueba que queda sitio en el disco.',
+  modeloFalla: 'No se han podido leer todas las frases. Los demás avisos están completos.',
+  cierra: 'Cerrar',
   // Los ajustes
   titulo: 'Palma: ajustes',
   lema: 'Corrector de español y de inglés. Todo ocurre en este ordenador: lo que escribes no se envía ni se guarda.',
@@ -90,6 +115,29 @@ const EN: Record<Clave, string> = {
   tapada: 'The page is covering or changing this card. Wait a moment and press again; the dictionary and the rules are also in Palma’s settings.',
   noCambia: 'This editor did not allow the change. Type it by hand.',
   noGuarda: 'It could not be saved. Reload the page and try again.',
+  aFondo: 'Check thoroughly',
+  aFondoAyuda: 'Opens a list of everything, doubtful points included',
+  aFondoTitulo: 'Thorough check',
+  aFondoNota: 'Check this note thoroughly',
+  posible: 'possible',
+  posibleAyuda: 'Anything marked “possible” may be right as it is: you decide.',
+  revisando: 'Checking…',
+  nadaAFondo: 'There is nothing to correct.',
+  sinCampo: 'Put the cursor in the text you want checked and press again.',
+  sinNota: 'Open a note to check it.',
+  noRevisa: 'It could not be checked. Try again.',
+  largo: 'This text is too long to check in one go.',
+  modelo: 'Models for thorough checks',
+  descarga: 'Download',
+  descargando: 'Downloading from GitHub… It may take a few minutes.',
+  desdeArchivo: 'Use a file',
+  quitaModelo: 'Remove',
+  modeloEsta: 'Download finished. It is now used in thorough checks.',
+  modeloMal: 'That file is not one of the models for this version of Palma.',
+  modeloNoBaja: 'It could not be downloaded. Try again later or, if you already have the file, choose “Use a file” in the settings.',
+  modeloNoGuarda: 'It could not be saved. Check that there is room on the disk.',
+  modeloFalla: 'Some sentences could not be read. The other corrections are complete.',
+  cierra: 'Close',
   titulo: 'Palma: settings',
   lema: 'A checker for Spanish and English. Everything happens on this computer: what you write is never sent or stored.',
   pruebalo: 'Try it here',
@@ -216,6 +264,7 @@ const REGLAS_EN: Record<string, string> = {
   'signo-doble': 'Full stop after ? or !',
   pregunta: 'Questions without question marks',
   saludo: 'Punctuation of greetings',
+  'mayuscula-sobra': 'Unnecessary capitals in mid-sentence',
   comillas: 'Quotation marks',
   'punto-dentro': 'Full stop before a closing quotation mark or bracket',
   raya: 'Dashes and hyphens',
@@ -229,6 +278,8 @@ const REGLAS_EN: Record<string, string> = {
   mayuscula: 'Capital letter at the start of a sentence',
   meses: 'Months and days in lower case',
   'doble-espacio': 'Two spaces in a row',
+  concordancia: 'Other agreements, in thorough checks',
+  'falta-o-sobra': 'Missing or extra words, in thorough checks',
   'patron-tilde': 'More accents that depend on the sentence',
   'patron-confusion': 'More words and expressions that get mixed up',
   'patron-ortografia': 'More misspelt words',
@@ -252,6 +303,32 @@ export const cuantosAvisos = (i: Idioma, n: number): string => {
   if (i === 'en') return n === 1 ? '1 correction' : `${n} corrections`;
   return n === 1 ? '1 aviso' : `${n} avisos`;
 };
+/** Lo que dice el panel arriba: cuántos hay y cuántos son dudosos. */
+export const resumen = (i: Idioma, seguros: number, posibles: number): string => {
+  if (posibles === 0) return cuantosAvisos(i, seguros);
+  const p = i === 'en' ? `${posibles} possible` : posibles === 1 ? '1 posible' : `${posibles} posibles`;
+  return seguros === 0 ? p : `${cuantosAvisos(i, seguros)} ${i === 'en' ? 'and' : 'y'} ${p}`;
+};
+// ─── los modelos que el plugin de Obsidian descarga aparte ───
+
+const LENGUAS: Record<Idioma, Record<Idioma, string>> = { es: { es: 'el español', en: 'el inglés' }, en: { es: 'Spanish', en: 'English' } };
+const lista = (i: Idioma, ls: Idioma[]): string => ls.map((l) => LENGUAS[i][l]).join(i === 'en' ? ' and ' : ' y ');
+/** La oferta del panel, cuando falta alguno. */
+export const ofreceModelos = (i: Idioma, ls: Idioma[], megas: number): string =>
+  i === 'en'
+    ? `To find more mistakes in ${lista(i, ls)}, Palma can also read each whole sentence with a small language model. It is downloaded once from GitHub (${megas} MB) and runs on this device: your text is never sent.`
+    : `Para encontrar más faltas en ${lista(i, ls)}, Palma puede leer también cada frase entera con un pequeño modelo de lenguaje. Se descarga una sola vez de GitHub (${megas} MB) y funciona en este dispositivo: tu texto no se envía.`;
+/** Los ajustes: qué son, cuáles están y cuáles faltan. */
+export const modelosAyuda = (i: Idioma, hay: Idioma[], faltan: Idioma[], megas: number): string => {
+  const en = i === 'en';
+  const que = en ? '“Check thoroughly” finds more mistakes when a small language model reads each whole sentence. It runs on this device: your text is never sent.' : '«Revisar a fondo» encuentra más faltas si un pequeño modelo de lenguaje lee cada frase entera. Funciona en este dispositivo: tu texto no se envía.';
+  const esta = hay.length === 0 ? '' : en ? ` Downloaded: ${lista(i, hay)}.` : ` Descargado: ${lista(i, hay)}.`;
+  const falta = faltan.length === 0 ? '' : en ? ` To download from GitHub, once: ${lista(i, faltan)} (${megas} MB).` : ` Por descargar de GitHub, una sola vez: ${lista(i, faltan)} (${megas} MB).`;
+  return que + esta + falta;
+};
+
+/** Cuánto lleva leído el modelo, de 0 a 1. */
+export const leyendo = (i: Idioma, leido: number): string => (i === 'en' ? `Reading each sentence: ${Math.floor(leido * 100)}%` : `Leyendo frase a frase: ${Math.floor(leido * 100)} %`);
 /** `n` es lo que pone el icono: vacío si no hay ninguno. */
 export const enLoQueEscribes = (i: Idioma, n: string): string => {
   if (i === 'en') return n === '' ? 'Nothing to correct in what you are writing' : `${cuantosAvisos(i, Number(n))} in what you are writing`;

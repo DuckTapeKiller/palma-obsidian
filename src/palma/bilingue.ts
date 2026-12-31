@@ -14,14 +14,19 @@ export interface Lenguas {
 /** Lo que se apaga: los grupos y, sueltas, las reglas inglesas. */
 export const todasLasApagadas = (grupos: string[], reglas: Record<string, boolean>): string => [...grupos, ...inglesasApagadas(reglas)].join('\n');
 
+/** Lo que está en inglés de lo último que ha revisado Palma. */
+export const trozosIngleses = (palma: Palma): { texto: string; sitios: Uint32Array; buenas: string }[] =>
+  Array.from({ length: palma.ingleses() }, (_, i) => ({ texto: palma.ingles_texto(i), sitios: palma.ingles_sitios(i), buenas: palma.ingles_buenas(i) }));
+
 /**
  * Revisa un texto en las dos lenguas. El motor de Palma decide qué está en inglés; el del inglés, que pesa, solo se pide si hace falta.
  * Si `ingles` da `null` o falla a mitad (`falla`), se queda sin revisar el inglés, no el español.
+ * A `fondo`, trae también lo dudoso.
  */
-export async function revisa(palma: Palma, texto: string, markdown: boolean, l: Lenguas, ingles: () => Promise<Ingles | null>, falla: (e: unknown) => void): Promise<Aviso[]> {
-  const avisos = JSON.parse(palma.revisa(texto, markdown)) as Aviso[];
+export async function revisa(palma: Palma, texto: string, markdown: boolean, l: Lenguas, ingles: () => Promise<Ingles | null>, falla: (e: unknown) => void, fondo = false): Promise<Aviso[]> {
+  const avisos = JSON.parse(fondo ? palma.revisa_a_fondo(texto, markdown) : palma.revisa(texto, markdown)) as Aviso[];
   // Se recogen antes de esperar a nada: otra revisión los cambiaría.
-  const trozos = l.en ? Array.from({ length: palma.ingleses() }, (_, i) => ({ texto: palma.ingles_texto(i), sitios: palma.ingles_sitios(i), buenas: palma.ingles_buenas(i) })) : [];
+  const trozos = l.en ? trozosIngleses(palma) : [];
   const o = l.es ? avisos : [];
   const m = trozos.length ? await ingles() : null;
   if (!m) return o;
