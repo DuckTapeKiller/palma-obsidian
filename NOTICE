@@ -1,0 +1,52 @@
+Palma, corrector de español e inglés
+Se publica con la licencia Apache 2.0 (archivo LICENSE).
+
+Las rutas que se citan aquí son las del repositorio principal, https://github.com/DuckTapeKiller/palma. En el del plugin de Obsidian,
+https://github.com/DuckTapeKiller/palma-obsidian, los datos y el motor están comprimidos en motor/ y las licencias de otros, en licencias/.
+Los textos de las demás licencias que se nombran:
+  MPL 1.1       https://www.mozilla.org/MPL/1.1/
+  CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/legalcode
+  CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/legalcode
+  CC BY 4.0     https://creativecommons.org/licenses/by/4.0/legalcode
+
+CÓDIGO DE OTROS
+
+Harper, de Automattic (Apache-2.0) — https://github.com/Automattic/harper
+  Palma nace de Harper. Toma de él la forma de los avisos y de sus correcciones, la lectura de Markdown con sus sitios, la recolocación
+  de los avisos mientras se escribe, lo aprendido sobre cada editor web y la organización del plugin de Obsidian. El código está
+  reescrito para el español; lo que queda de Harper está cambiado respecto al original.
+  El motor de inglés sí es Harper: harper-core, harper-brill y harper-pos-utils 3.5.0, sin cambios, con su diccionario y sus modelos
+  (terceros/harper en el código; motor/palma_ingles_bg.wasm en la extensión; dentro de main.js en el plugin). Palma elige cuáles de
+  sus avisos enseña, los ordena y traduce una parte. Su licencia va en LICENSE-Harper.txt.
+
+craft-libs (MIT o Apache-2.0) — crates/craft-afijos conserva sus licencias
+  El lector de diccionarios Hunspell, las formas de «vos», el orden de las propuestas que prefiere la tilde y la comprobación de los
+  signos de apertura.
+
+pulldown-cmark, fst, regex-lite, unicode-normalization, wasm-bindgen y las demás bibliotecas de Rust, con licencia MIT, Apache-2.0 o Unlicense.
+
+DATOS (motor/palma.dat)
+
+Diccionarios Hunspell del proyecto RLA-ES, de España y de los países americanos (GPL-3.0, LGPL-3.0 o MPL-1.1; aquí, MPL-1.1)
+  https://github.com/sbosio/rla-es
+UniMorph, español, a partir de Wikcionario (CC BY-SA 3.0) — https://github.com/unimorph/spa
+AnCora, Universidad de Barcelona (CC BY 4.0), y UD Spanish-GSD (CC BY-SA 4.0), corpus de Universal Dependencies
+Wikipedia en español y sus páginas de conversación (CC BY-SA 4.0), de sus autores: recuento de palabras y pesos estadísticos
+Para reconocer la lengua y para la lista de palabras inglesas corrientes (dentro de palma_ingles_bg.wasm): Wikipedia en español, inglés,
+  francés, portugués, italiano, catalán, alemán, neerlandés y gallego (CC BY-SA 4.0), y los corpus de Universal Dependencies
+  English-EWT, French-GSD, Portuguese-Bosque, German-GSD y Dutch-Alpino (CC BY-SA 4.0) y Catalan-AnCora (CC BY 4.0)
+
+El archivo de datos deriva de obras con licencia CC BY-SA, y por eso se ofrece con la licencia CC BY-SA 4.0. La lista de palabras que
+viene de RLA-ES sigue además bajo la MPL 1.1. Ningún texto de esas obras va dentro: solo palabras, frecuencias y pesos.
+
+REGLAS (motor/languagetool.dat y motor/languagetool-en.dat; en el plugin de Obsidian, dentro de main.js)
+
+LanguageTool 6.6 (LGPL 2.1 o posterior) — https://github.com/languagetool-org/languagetool
+  © 2006 Marcin Miłkowski; © 2010-2021 Juan Martorell, Jaume Ortolà y quienes han colaborado en LanguageTool.
+  Una parte de sus reglas españolas, pasadas a otro formato, de su lista de correcciones (37 vienen de Wikipedia en español, CC BY-SA 4.0) y su diccionario sin cambios. El archivo se
+  ofrece con esa misma licencia, cuyo texto va en LICENSE-LanguageTool.txt (datos/languagetool/COPYING.txt en el código). En la
+  extensión es un archivo aparte, que se puede cambiar o quitar; en el plugin de Obsidian, se cambia al construirlo. Cómo está hecho y
+  cómo se rehace, en datos/languagetool/LEEME.md.
+  © Marcin Miłkowski, Daniel Naber y quienes han colaborado en las reglas inglesas de LanguageTool; diccionarios ingleses de
+  english-pos-dict 0.6 (LGPL 2.1), de Jaume Ortolà. Una parte de esas reglas, pasadas a otro formato, sus dos diccionarios sin cambios y
+  56 reglas de Palma forman languagetool-en.dat, con la misma licencia. Cómo está hecho, en datos/languagetool-en/LEEME.md.

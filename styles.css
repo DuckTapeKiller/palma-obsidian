@@ -1,0 +1,208 @@
+.palma-marca {
+  background-repeat: repeat-x;
+  background-position: left 100%;
+  cursor: text;
+}
+
+/* Tres familias, tres trazos: para quien no distingue los colores. */
+.palma-grafia {
+  background-image:
+    linear-gradient(45deg, transparent 62%, var(--color-red) 74%, transparent 88%),
+    linear-gradient(135deg, transparent 6%, var(--color-red) 18%, transparent 30%),
+    linear-gradient(135deg, transparent 44%, var(--color-red) 58%, transparent 72%),
+    linear-gradient(45deg, transparent 22%, var(--color-red) 36%, transparent 50%);
+  background-size: 6px 3px;
+}
+
+.palma-frase {
+  background-image: linear-gradient(var(--color-blue), var(--color-blue));
+  background-size: 100% 2px;
+}
+
+.palma-signo {
+  background-image: radial-gradient(circle at 1.5px 1.5px, var(--color-orange) 1.4px, transparent 1.6px);
+  background-size: 5px 3px;
+}
+
+/* La tarjeta: qué pasa, la palabra buena en el color de acento y lo demás en voz baja. Colores, letras y sombra son los del tema. */
+.cm-tooltip.palma-tarjeta {
+  box-sizing: border-box;
+  width: 352px;
+  max-width: 92vw;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--background-modifier-border-hover);
+  border-radius: 0;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: var(--shadow-l);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-small);
+  line-height: 1.45;
+}
+
+.palma-cabeza {
+  display: grid;
+  grid-template-columns: 1fr 32px;
+  gap: 14px;
+  padding: 14px 16px 6px;
+}
+
+.palma-logo svg,
+.palma-barra svg {
+  display: block;
+}
+
+/* El nombre de la familia lleva el mismo trazo que la palabra en el texto. */
+.palma-clase {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding-bottom: 3px;
+  background-repeat: repeat-x;
+  background-position: left 100%;
+  font-weight: var(--font-semibold);
+}
+
+.palma-mensaje {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.palma-propuestas,
+.palma-pie {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.palma-propuestas {
+  padding: 0 4px 6px;
+}
+
+.palma-tarjeta .palma-propuestas button,
+.palma-tarjeta .palma-pie button {
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  font-family: inherit;
+  text-transform: none;
+}
+
+.palma-tarjeta .palma-propuestas button {
+  justify-content: flex-start;
+  min-height: 32px;
+  padding: 4px 12px;
+  font-family: var(--font-text);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-normal);
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.palma-tarjeta .palma-propuestas button:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+/* La primera, la que casi siempre es, ocupa toda la fila. */
+.palma-tarjeta .palma-propuestas button.palma-primera {
+  flex-basis: 100%;
+  min-height: 34px;
+  color: var(--text-accent);
+  font-size: calc(var(--font-ui-medium) * 1.15);
+}
+
+/* Algún tema pone los botones en mayúsculas: la palabra propuesta se ve como se va a escribir. */
+.palma-propuestas .palma-palabra {
+  text-transform: none;
+}
+
+.palma-pie {
+  padding: 2px 8px;
+  border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.palma-cabeza + .palma-pie {
+  margin-top: 8px;
+}
+
+.palma-tarjeta .palma-pie button {
+  min-height: 34px;
+  padding: 4px 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+}
+
+.palma-tarjeta .palma-pie button:hover {
+  color: var(--text-accent);
+}
+
+.palma-tarjeta button:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* La barra de estado. */
+.palma-barra {
+  gap: 6px;
+}
+
+/* El botón de Ko-fi: el rojo del tema, algo más hondo para que la letra se lea, y un corazón que late al acercarse. El color va por dentro: así ningún tema lo deja a medias. */
+.setting-item-control button.palma-kofi {
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+
+.palma-kofi-dentro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  background-color: color-mix(in srgb, var(--color-red) 88%, black);
+  color: white;
+  font-weight: var(--font-semibold);
+}
+
+button.palma-kofi:hover .palma-kofi-dentro {
+  filter: brightness(0.92);
+}
+
+.palma-corazon {
+  display: flex;
+}
+
+.palma-corazon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentcolor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.palma-kofi:hover .palma-corazon,
+  button.palma-kofi:focus-visible .palma-corazon {
+    animation: palma-late 0.9s ease-in-out infinite;
+  }
+}
+
+@keyframes palma-late {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+
+  20% {
+    transform: scale(1.25);
+  }
+
+  40% {
+    transform: scale(0.95);
+  }
+}

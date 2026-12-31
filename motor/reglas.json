@@ -1,0 +1,324 @@
+[
+  {
+    "id": "palabra",
+    "clase": "ortografia",
+    "encendida": true,
+    "titulo": "Palabras mal escritas",
+    "ejemplo": "haver → haber"
+  },
+  {
+    "id": "nombre",
+    "clase": "ortografia",
+    "encendida": true,
+    "titulo": "Nombres propios en minúscula",
+    "ejemplo": "españa → España"
+  },
+  {
+    "id": "pegadas",
+    "clase": "ortografia",
+    "encendida": true,
+    "titulo": "Palabras pegadas o partidas por error",
+    "ejemplo": "aveces → a veces"
+  },
+  {
+    "id": "variedad",
+    "clase": "ortografia",
+    "encendida": true,
+    "titulo": "Formas de otros países",
+    "ejemplo": "un video → un vídeo"
+  },
+  {
+    "id": "tilde",
+    "clase": "tildes",
+    "encendida": true,
+    "titulo": "Tildes que faltan o sobran",
+    "ejemplo": "cancion → canción"
+  },
+  {
+    "id": "tilde-contexto",
+    "clase": "tildes",
+    "encendida": true,
+    "titulo": "Tildes que dependen de la frase",
+    "ejemplo": "ayer hablo → ayer habló"
+  },
+  {
+    "id": "solo",
+    "clase": "tildes",
+    "encendida": false,
+    "titulo": "«Sólo» y «éste» con tilde",
+    "ejemplo": "sólo vino éste → solo vino este"
+  },
+  {
+    "id": "parecida",
+    "clase": "confusiones",
+    "encendida": true,
+    "titulo": "Palabras que suenan igual",
+    "ejemplo": "lo a echo → lo ha hecho"
+  },
+  {
+    "id": "locucion",
+    "clase": "confusiones",
+    "encendida": true,
+    "titulo": "Expresiones mal construidas",
+    "ejemplo": "contra más → cuanto más"
+  },
+  {
+    "id": "articulo",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Concordancia del artículo y el nombre",
+    "ejemplo": "la problema → el problema"
+  },
+  {
+    "id": "adjetivo",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Concordancia del nombre y el adjetivo",
+    "ejemplo": "las casas blanco → las casas blancas"
+  },
+  {
+    "id": "sujeto",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Concordancia del pronombre y el verbo",
+    "ejemplo": "nosotros va → nosotros vamos"
+  },
+  {
+    "id": "haber",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "«Haber» y «hacer» impersonales",
+    "ejemplo": "habían muchas personas → había muchas personas"
+  },
+  {
+    "id": "deque",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "«Que» y «de que»",
+    "ejemplo": "pienso de que → pienso que"
+  },
+  {
+    "id": "le-la",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "«La» por «le»",
+    "ejemplo": "la dije que no → le dije que no"
+  },
+  {
+    "id": "contraccion",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Contracciones «al» y «del»",
+    "ejemplo": "de el coche → del coche"
+  },
+  {
+    "id": "enlace",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "«E» y «u» delante de i y o",
+    "ejemplo": "padre y hijo → padre e hijo"
+  },
+  {
+    "id": "ordinal",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "«Primera» y «tercera» delante de nombre femenino",
+    "ejemplo": "la primer vez → la primera vez"
+  },
+  {
+    "id": "apertura",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Signos de apertura",
+    "ejemplo": "Vienes? → ¿Vienes?"
+  },
+  {
+    "id": "espacios",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Espacios junto a los signos",
+    "ejemplo": "hola ,Ana → hola, Ana"
+  },
+  {
+    "id": "repetida",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Palabras repetidas",
+    "ejemplo": "de de → de"
+  },
+  {
+    "id": "signo-doble",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Punto detrás de ? o !",
+    "ejemplo": "¿Vienes?. → ¿Vienes?"
+  },
+  {
+    "id": "pregunta",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Preguntas sin signos",
+    "ejemplo": "cual es tu nombre → ¿Cuál es tu nombre?"
+  },
+  {
+    "id": "saludo",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Signos del saludo",
+    "ejemplo": "Hola Ana → Hola, Ana"
+  },
+  {
+    "id": "signo-suelto",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Signos que se cuelan",
+    "ejemplo": "¿Te vienes= ? → ¿Te vienes?"
+  },
+  {
+    "id": "comillas",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Comillas",
+    "ejemplo": "\"hola\" → «hola»"
+  },
+  {
+    "id": "punto-dentro",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Punto antes de cerrar comillas o paréntesis",
+    "ejemplo": "(Eso creo.) → (Eso creo)."
+  },
+  {
+    "id": "raya",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Rayas y guiones",
+    "ejemplo": "el libro — el tercero — gustó → el libro —el tercero— gustó"
+  },
+  {
+    "id": "coma",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Coma delante de «pero» y «sino»",
+    "ejemplo": "quise ir pero llovía → quise ir, pero llovía"
+  },
+  {
+    "id": "cifras",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Fechas, horas y cifras",
+    "ejemplo": "los 80's → los 80"
+  },
+  {
+    "id": "unidades",
+    "clase": "puntuacion",
+    "encendida": false,
+    "titulo": "Espacio entre la cifra y el símbolo",
+    "ejemplo": "el 50% → el 50 %"
+  },
+  {
+    "id": "minuscula",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Idiomas y cargos en minúscula",
+    "ejemplo": "hablo Inglés → hablo inglés"
+  },
+  {
+    "id": "mayuscula",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Mayúscula al empezar la frase",
+    "ejemplo": "Llegó. luego → Llegó. Luego"
+  },
+  {
+    "id": "meses",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Meses y días en minúscula",
+    "ejemplo": "15 de Enero → 15 de enero"
+  },
+  {
+    "id": "doble-espacio",
+    "clase": "puntuacion",
+    "encendida": false,
+    "titulo": "Dos espacios seguidos",
+    "ejemplo": "la  casa → la casa"
+  },
+  {
+    "id": "patron-tilde",
+    "clase": "tildes",
+    "encendida": true,
+    "titulo": "Más tildes que dependen de la frase",
+    "ejemplo": "si estas enfermo → si estás enfermo"
+  },
+  {
+    "id": "patron-confusion",
+    "clase": "confusiones",
+    "encendida": true,
+    "titulo": "Más palabras y expresiones que se confunden",
+    "ejemplo": "se ha rompido → se ha roto"
+  },
+  {
+    "id": "patron-ortografia",
+    "clase": "ortografia",
+    "encendida": true,
+    "titulo": "Más palabras mal escritas",
+    "ejemplo": "un dato metereológico → un dato meteorológico"
+  },
+  {
+    "id": "patron-gramatica",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Más preposiciones y concordancias",
+    "ejemplo": "depende en si vienes → depende de si vienes"
+  },
+  {
+    "id": "en-ortografia",
+    "clase": "ingles",
+    "encendida": true,
+    "titulo": "Palabras mal escritas",
+    "ejemplo": "tomorow → tomorrow"
+  },
+  {
+    "id": "en-confusiones",
+    "clase": "ingles",
+    "encendida": true,
+    "titulo": "Palabras que se confunden",
+    "ejemplo": "She would of gone → She would have gone"
+  },
+  {
+    "id": "en-gramatica",
+    "clase": "ingles",
+    "encendida": true,
+    "titulo": "Gramática",
+    "ejemplo": "She have a apple → She has an apple"
+  },
+  {
+    "id": "en-signos",
+    "clase": "ingles",
+    "encendida": true,
+    "titulo": "Mayúsculas, signos y espacios",
+    "ejemplo": "What do you mean= ? → What do you mean?"
+  },
+  {
+    "id": "en-mayuscula",
+    "clase": "ingles",
+    "encendida": true,
+    "titulo": "Mayúscula al empezar la frase",
+    "ejemplo": "It rained. they left. → It rained. They left."
+  },
+  {
+    "id": "en-estilo",
+    "clase": "ingles",
+    "encendida": false,
+    "titulo": "Consejos de estilo",
+    "ejemplo": "my web site → my website"
+  },
+  {
+    "id": "posesivo",
+    "clase": "gramatica",
+    "encendida": false,
+    "titulo": "«Detrás mío» y parecidos",
+    "ejemplo": "detrás mío → detrás de mí"
+  }
+]

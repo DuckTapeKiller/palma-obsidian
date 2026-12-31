@@ -1,0 +1,11 @@
+{
+  "id": "palma",
+  "name": "Palma",
+  "version": "1.0.0",
+  "minAppVersion": "1.14.0",
+  "description": "Check your Spanish and English spelling, grammar and punctuation as you write, without sending your notes anywhere.",
+  "author": "DuckTapeKiller",
+  "authorUrl": "https://github.com/DuckTapeKiller",
+  "fundingUrl": "https://ko-fi.com/ducktapekiller",
+  "isDesktopOnly": false
+}
