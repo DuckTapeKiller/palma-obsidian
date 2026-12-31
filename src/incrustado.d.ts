@@ -9,6 +9,8 @@ declare module 'incrustado:motor' {
   export const datos: string;
   /** Las reglas y el diccionario de LanguageTool (LGPL). */
   export const languagetool: string;
+  /** El que hace correr el modelo pequeño. Sus pesos se descargan aparte. */
+  export const modelo: string;
   /** El motor de inglés, que es Harper. */
   export const ingles: string;
   /** Las reglas y los diccionarios ingleses de LanguageTool (LGPL). */

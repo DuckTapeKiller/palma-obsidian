@@ -8,6 +8,8 @@ Los textos de las demás licencias que se nombran:
   CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/legalcode
   CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/legalcode
   CC BY 4.0     https://creativecommons.org/licenses/by/4.0/legalcode
+  CC BY 2.0 FR  https://creativecommons.org/licenses/by/2.0/fr/legalcode
+  Open Parliament Licence 3.0  https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/
 
 CÓDIGO DE OTROS
 
@@ -38,6 +40,37 @@ Para reconocer la lengua y para la lista de palabras inglesas corrientes (dentro
 
 El archivo de datos deriva de obras con licencia CC BY-SA, y por eso se ofrece con la licencia CC BY-SA 4.0. La lista de palabras que
 viene de RLA-ES sigue además bajo la MPL 1.1. Ningún texto de esas obras va dentro: solo palabras, frecuencias y pesos.
+
+MODELOS PEQUEÑOS (datos/palma-modelo-es-1.bin y datos/palma-modelo-en-1.bin; motor/palma-modelo-es.bin y motor/palma-modelo-en.bin en la
+extensión; modelos/ en el repositorio del plugin de Obsidian, que los descarga de ahí)
+
+Leen frases enteras en «Revisar a fondo». Los dos parten de un modelo de otros, están cambiados respecto al original (se les han puesto
+dos capas de salida, se han vuelto a entrenar para encontrar faltas y sus pesos se han pasado a 8 bits) y ninguno de sus autores avala a
+Palma. Cómo están hechos, en datos/modelo/LEEME.md.
+
+Español: BETO (bert-base-spanish-wwm-cased), Universidad de Chile (CC BY 4.0) — https://github.com/dccuchile/beto
+  Cañete, José; Chaperon, Gabriel; Fuentes, Rodrigo; Ho, Jou-Hui; Kang, Hojin; Pérez, Jorge: «Spanish Pre-Trained BERT Model and
+  Evaluation Data», PML4DC at ICLR 2020. Se usan 6 de sus 12 capas.
+  AVISO DE SUS AUTORES: «The license CC BY 4.0 best describes our intentions for our work. However we are not sure that all the
+  datasets used to train BETO have licenses compatible with CC BY 4.0 (specially for commercial use). Please use at your own discretion
+  and verify that the licenses of the original text resources match your needs.» Es decir: no están seguros de que todos los textos con
+  que se entrenó BETO permitan el uso comercial. Quien quiera usar este modelo con fines comerciales debe comprobarlo por su cuenta.
+  Se volvió a entrenar con frases españolas de Tatoeba (CC BY 2.0 FR), de sus autores — https://tatoeba.org
+  El modelo español de Palma se ofrece con la licencia CC BY 4.0, con ese mismo aviso.
+
+Inglés: DistilBERT (distilbert-base-cased), de Hugging Face (Apache-2.0) — https://huggingface.co/distilbert/distilbert-base-cased
+  Sanh, Victor; Debut, Lysandre; Chaumond, Julien; Wolf, Thomas: «DistilBERT, a distilled version of BERT: smaller, faster, cheaper and
+  lighter», arXiv:1910.01108, 2019. El texto de la licencia es el del archivo LICENSE.
+  Se volvió a entrenar con frases de:
+    Actas del Parlamento británico (Hansard). Contains Parliamentary information licensed under the Open Parliament Licence v3.0.
+    Prensa con licencia CC BY 4.0 o CC BY-SA 4.0, de sus autores: 360info, Freedom of the Press Foundation, Global Voices, Mekong Eye,
+      Milwaukee Neighborhood News Service, Minority Africa, New Canadian Media, Oxpeckers y The Public Record.
+    Wikipedia en inglés (CC BY-SA 4.0), de sus autores.
+    Tatoeba, frases inglesas (CC BY 2.0 FR), de sus autores.
+  Las tres primeras se tomaron de The Common Pile v0.1 (Kandpal y otros, 2025, https://huggingface.co/common-pile).
+  Como parte de esos textos es CC BY-SA, el modelo inglés de Palma se ofrece con la licencia CC BY-SA 4.0.
+
+Ningún texto de esas obras va dentro de los modelos: solo el vocabulario de los originales y los pesos.
 
 REGLAS (motor/languagetool.dat y motor/languagetool-en.dat; en el plugin de Obsidian, dentro de main.js)
 

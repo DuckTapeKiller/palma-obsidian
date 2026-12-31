@@ -43,10 +43,32 @@ export function pareja(avisos: Aviso[], a: Aviso): Aviso | null {
 }
 const PARES: Record<string, string> = { '«': '»', '“': '”', '‘': '’', '—': '—' };
 
+/** Junta los avisos de Palma con los del modelo: donde chocan, manda Palma. */
+export function une(palma: Aviso[], modelo: Aviso[]): Aviso[] {
+  return [...palma, ...modelo.filter((m) => !palma.some((a) => m.ini < a.fin && a.ini < m.fin))].sort((a, b) => a.ini - b.ini);
+}
+
+/** Si dos listas de avisos se ven igual. */
+export function iguales(a: Aviso[], b: Aviso[]): boolean {
+  const ve = (l: Aviso[]): string => JSON.stringify(l.map((x) => [x.ini, x.fin, x.regla, x.mensaje, x.propuestas]));
+  return ve(a) === ve(b);
+}
+
 /** Identifica un aviso por su regla y las palabras de alrededor, sin guardar el texto: solo una huella. */
 export function claveDe(texto: string, a: Aviso): string {
   const t = `${a.regla}|${texto.slice(Math.max(0, a.ini - 24), a.ini)}|${a.escrito}|${texto.slice(a.fin, a.fin + 24)}`;
   let h = 0xcbf29ce484222325n;
   for (const b of new TextEncoder().encode(t)) h = ((h ^ BigInt(b)) * 0x100000001b3n) & 0xffffffffffffffffn;
   return h.toString(36);
+}
+
+/** La frase donde está un aviso, partida en lo de antes, lo señalado y lo de después, para enseñarla en una lista. */
+export function fragmento(texto: string, a: Aviso): [string, string, string] {
+  const cerca = 42;
+  let antes = texto.slice(Math.max(0, a.ini - cerca), a.ini).replace(/^[\s\S]*\n/, '');
+  let detras = texto.slice(a.fin, a.fin + cerca).replace(/\n[\s\S]*$/, '');
+  // Se corta entre palabras, y se dice que sigue.
+  if (antes.length === cerca) antes = `…${antes.replace(/^\S*\s/, '')}`;
+  if (detras.length === cerca) detras = `${detras.replace(/[.,;:…]*\s\S*$/, '')}…`;
+  return [antes, texto.slice(a.ini, a.fin), detras];
 }

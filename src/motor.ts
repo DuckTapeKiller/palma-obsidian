@@ -1,5 +1,6 @@
 import codigo from 'incrustado:obrero';
-import { datos, ingles, languagetool, reglasIngles, wasm } from 'incrustado:motor';
+import { datos, ingles, languagetool, modelo, reglasIngles, wasm } from 'incrustado:motor';
+import type { Lectura } from './palma/modelo';
 import type { Aviso } from './palma/tipos';
 import type { Ajustes } from './ajustes';
 import type { Orden, Respuesta } from './obrero';
@@ -8,6 +9,7 @@ import type { Orden, Respuesta } from './obrero';
 export class Motor {
   private readonly hilo: Worker;
   private readonly esperan = new Map<number, (a: Aviso[] | null) => void>();
+  private readonly leen = new Map<number, (l: Lectura | 'falla') => void>();
   private n = 0;
   private muerto = false;
   readonly listo: Promise<void>;
@@ -25,7 +27,10 @@ export class Motor {
           mal(new Error(r.que));
           this.falla();
         }
-        else {
+        else if (r.tipo === 'lectura') {
+          this.leen.get(r.n)?.(r.lectura);
+          this.leen.delete(r.n);
+        } else {
           this.esperan.get(r.n)?.(r.avisos);
           this.esperan.delete(r.n);
         }
@@ -35,7 +40,7 @@ export class Motor {
         this.falla();
       };
     });
-    this.manda({ tipo: 'arranca', wasm, datos, languagetool, ingles, reglasIngles });
+    this.manda({ tipo: 'arranca', wasm, datos, languagetool, modelo, ingles, reglasIngles });
   }
 
   private falla(): void {
@@ -52,15 +57,31 @@ export class Motor {
     this.manda({ tipo: 'ajusta', apagadas, propias: a.palabras.join('\n'), lenguas: { es: a.es, en: a.en, dialecto: a.dialecto, variedad: a.variedad, comillas: a.comillas } });
   }
 
-  /** Los avisos, o `null` si el hilo se ha caído. */
-  revisa(texto: string): Promise<Aviso[] | null> {
+  /** Los avisos, o `null` si el hilo se ha caído. A `fondo`, también los dudosos. */
+  revisa(texto: string, fondo = false): Promise<Aviso[] | null> {
     if (this.muerto) return Promise.resolve(null);
     this.n++;
     const n = this.n;
     return new Promise((r) => {
       this.esperan.set(n, r);
-      this.manda({ tipo: 'revisa', n, texto });
+      this.manda({ tipo: 'revisa', n, texto, fondo });
     });
+  }
+
+  /** El modelo pequeño lee otro rato. */
+  lee(texto: string): Promise<Lectura | 'falla'> {
+    if (this.muerto) return Promise.resolve('falla');
+    this.n++;
+    const n = this.n;
+    return new Promise((r) => {
+      this.leen.set(n, r);
+      this.manda({ tipo: 'lee', n, texto });
+    });
+  }
+
+  /** El modelo se ha descargado o se ha quitado. */
+  otroModelo(): void {
+    if (!this.muerto) this.manda({ tipo: 'modelo' });
   }
 
   termina(): void {
@@ -68,5 +89,7 @@ export class Motor {
     this.hilo.terminate();
     for (const r of this.esperan.values()) r(null);
     this.esperan.clear();
+    for (const r of this.leen.values()) r('falla');
+    this.leen.clear();
   }
 }

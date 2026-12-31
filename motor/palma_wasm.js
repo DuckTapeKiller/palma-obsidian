@@ -42,6 +42,27 @@ export class Palma {
         wasm.palma_ajusta(this.__wbg_ptr, ptr0, len0, ptr1, len1, val4, ptr2, len2, val5);
     }
     /**
+     * Lo que sale de la respuesta del modelo a la frase `i`, en el mismo JSON.
+     * @param {number} i
+     * @param {Float32Array | number[]} respuesta
+     * @returns {string}
+     */
+    avisos_hondos(i, respuesta) {
+        let deferred3_0;
+        let deferred3_1;
+        try {
+            const val2 = +i;
+            const ptr0 = passArrayF32ToWasm0(respuesta, wasm.__wbindgen_malloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.palma_avisos_hondos(this.__wbg_ptr, val2, ptr0, len0);
+            deferred3_0 = ret[0];
+            deferred3_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        }
+    }
+    /**
      * `datos`: el contenido de `languagetool.dat`. Si no se puede leer, Palma sigue sin él y lo dice.
      * @param {Uint8Array | number[]} datos
      */
@@ -51,6 +72,22 @@ export class Palma {
         const ret = wasm.palma_completa(this.__wbg_ptr, ptr0, len0);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Tras `revisa_a_fondo`, lo que hay que enseñarle al modelo pequeño: una frase por línea.
+     * @returns {string}
+     */
+    frases_hondas() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.palma_frases_hondas(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
     }
     /**
@@ -140,6 +177,27 @@ export class Palma {
             wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
         }
     }
+    /**
+     * Como `revisa`, y además lo que se calla por no estar segura, con `dudoso: true`.
+     * @param {string} texto
+     * @param {boolean} markdown
+     * @returns {string}
+     */
+    revisa_a_fondo(texto, markdown) {
+        let deferred3_0;
+        let deferred3_1;
+        try {
+            const val2 = +markdown;
+            const ptr0 = passStringToWasm0(texto, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.palma_revisa_a_fondo(this.__wbg_ptr, ptr0, len0, val2);
+            deferred3_0 = ret[0];
+            deferred3_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        }
+    }
 }
 if (Symbol.dispose) Palma.prototype[Symbol.dispose] = Palma.prototype.free;
 
@@ -193,6 +251,14 @@ function getArrayU32FromWasm0(ptr, len) {
     return getUint32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
 }
 
+let cachedFloat32ArrayMemory0 = null;
+function getFloat32ArrayMemory0() {
+    if (cachedFloat32ArrayMemory0 === null || cachedFloat32ArrayMemory0.byteLength === 0) {
+        cachedFloat32ArrayMemory0 = new Float32Array(wasm.memory.buffer);
+    }
+    return cachedFloat32ArrayMemory0;
+}
+
 function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     if (len <= 12) {
@@ -233,6 +299,13 @@ function getUint8ArrayMemory0() {
 function passArray8ToWasm0(arg, malloc) {
     const ptr = malloc(arg.length * 1, 1) >>> 0;
     getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
+function passArrayF32ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 4, 4) >>> 0;
+    getFloat32ArrayMemory0().set(arg, ptr / 4);
     WASM_VECTOR_LEN = arg.length;
     return ptr;
 }
@@ -312,6 +385,7 @@ let WASM_VECTOR_LEN = 0;
 let wasm;
 function __wbg_finalize_init(instance) {
     wasm = instance.exports;
+    cachedFloat32ArrayMemory0 = null;
     cachedUint32ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
     wasm.__wbindgen_start();

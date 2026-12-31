@@ -2,9 +2,11 @@ import { type App, ButtonComponent, Modal, PluginSettingTab, type SettingDefinit
 import reglas from 'incrustado:reglas';
 import { todasLasApagadas, type Lenguas } from './palma/bilingue';
 import { KOFI, REPOSITORIO } from './palma/enlaces';
-import { cuantosIgnorados, DIALECTOS as NOMBRE_DIALECTO, GRUPOS, IDIOMAS, NOMBRE_COMILLAS, tituloDe, VARIEDADES as NOMBRE_VARIEDAD, type Clave, type Idioma } from './palma/textos';
+import type { Lengua } from './palma/modelo';
+import { cuantosIgnorados, DIALECTOS as NOMBRE_DIALECTO, GRUPOS, IDIOMAS, modelosAyuda, NOMBRE_COMILLAS, tituloDe, VARIEDADES as NOMBRE_VARIEDAD, type Clave, type Idioma } from './palma/textos';
 import { COMILLAS, DIALECTOS, inglesasApagadas, nombreInglesa, VARIEDADES, type Dialecto, type Variedad } from './palma/tipos';
 import type PalmaPlugin from './main';
+import { LENGUAS, losQueHay, megas } from './modelos';
 
 export interface Ajustes extends Lenguas {
   encendido: boolean;
@@ -74,6 +76,13 @@ export class PaginaDeAjustes extends PluginSettingTab {
           { name: di('comillas'), desc: di('comillasAyuda'), control: { type: 'dropdown', key: 'comillas', options: NOMBRE_COMILLAS[i] } },
           { name: di('dialecto'), control: { type: 'dropdown', key: 'dialecto', options: NOMBRE_DIALECTO[i] } },
         ],
+      },
+      {
+        name: di('modelo'),
+        desc: modelosAyuda(i, [], LENGUAS, megas(LENGUAS)),
+        render: (s) => {
+          void this.modelos(s);
+        },
       },
       ...Object.entries(GRUPOS[i]).map(([clase, heading]): SettingDefinitionItem => ({
         type: 'group',
@@ -151,6 +160,35 @@ export class PaginaDeAjustes extends PluginSettingTab {
         },
       },
     ];
+  }
+
+  /** Los botones dependen de qué modelos están ya descargados. */
+  private async modelos(s: Setting): Promise<void> {
+    const di = (k: Clave): string => this.palma.di(k);
+    const hay: Lengua[] = await losQueHay().catch(() => []);
+    // Los de las lenguas que se corrigen.
+    const faltan = LENGUAS.filter((l) => !hay.includes(l) && this.palma.ajustes[l]);
+    s.setDesc(modelosAyuda(this.palma.idioma, hay, faltan, megas(faltan)));
+    if (hay.length > 0) {
+      s.addButton((b) => {
+        b.setButtonText(di('quitaModelo')).onClick(() => void this.palma.quitaModelos());
+      });
+    }
+    if (faltan.length === 0) return;
+    const archivo = s.controlEl.createEl('input', { type: 'file', cls: 'palma-archivo', attr: { accept: '.bin' } });
+    archivo.addEventListener('change', () => {
+      const f = archivo.files?.[0];
+      if (f) void this.palma.abreModelo(f);
+    });
+    s.addButton((b) => {
+      b.setButtonText(di('desdeArchivo')).onClick(() => {
+        archivo.click();
+      });
+    }).addButton((b) => {
+      b.setButtonText(di('descarga'))
+        .setCta()
+        .onClick(() => void this.palma.bajaModelos(faltan));
+    });
   }
 
   getControlValue(key: string): unknown {

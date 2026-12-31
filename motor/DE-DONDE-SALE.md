@@ -1,10 +1,11 @@
 # Where these files come from
 
-They are built from the main Palma repository, https://github.com/DuckTapeKiller/palma, at commit f6057b2. Do not edit them here.
+They are built from the main Palma repository, https://github.com/DuckTapeKiller/palma, at commit bb9cb09. Do not edit them here.
 
 | File | What it is | Source in the main repository |
 | --- | --- | --- |
 | `palma_wasm*` | The Spanish checker and the language detector | `crates/palma-core`, `crates/palma-wasm` |
+| `palma_modelo*` | What runs the small model of the thorough check; the models themselves are in `modelos/`, and the plugin downloads them when the user asks | `crates/palma-modelo` |
 | `palma_ingles*` | The English checker, which contains Harper | `crates/palma-ingles`, `terceros/harper` |
 | `palma.dat.gz` | Spanish words and models | `datos/LEEME.md` |
 | `languagetool.dat.gz` | Spanish rules from LanguageTool | `datos/languagetool` |

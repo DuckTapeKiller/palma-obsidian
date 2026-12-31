@@ -84,6 +84,20 @@
     "ejemplo": "nosotros va → nosotros vamos"
   },
   {
+    "id": "concordancia",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Otras concordancias, al revisar a fondo",
+    "ejemplo": "la gente que vinieron → la gente que vino"
+  },
+  {
+    "id": "falta-o-sobra",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Palabras que faltan o sobran, al revisar a fondo",
+    "ejemplo": "voy ir → voy a ir"
+  },
+  {
     "id": "haber",
     "clase": "gramatica",
     "encendida": true,
@@ -229,6 +243,13 @@
     "encendida": true,
     "titulo": "Mayúscula al empezar la frase",
     "ejemplo": "Llegó. luego → Llegó. Luego"
+  },
+  {
+    "id": "mayuscula-sobra",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Mayúsculas que sobran en mitad de frase",
+    "ejemplo": "hoy hay Comida casera → hoy hay comida casera"
   },
   {
     "id": "meses",
