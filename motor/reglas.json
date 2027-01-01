@@ -28,6 +28,20 @@
     "ejemplo": "un video → un vídeo"
   },
   {
+    "id": "lugar",
+    "clase": "ortografia",
+    "encendida": true,
+    "titulo": "Lugares con nombre español",
+    "ejemplo": "New York → Nueva York"
+  },
+  {
+    "id": "extranjerismo",
+    "clase": "ortografia",
+    "encendida": false,
+    "titulo": "Palabras extranjeras con equivalente español",
+    "ejemplo": "el password → la contraseña"
+  },
+  {
     "id": "tilde",
     "clase": "tildes",
     "encendida": true,

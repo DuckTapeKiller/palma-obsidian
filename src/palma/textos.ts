@@ -242,6 +242,8 @@ const REGLAS_EN: Record<string, string> = {
   nombre: 'Proper names without a capital',
   pegadas: 'Words joined or split by mistake',
   variedad: 'Forms from other countries',
+  lugar: 'Places with a Spanish name',
+  extranjerismo: 'Foreign words with a Spanish equivalent',
   tilde: 'Missing or unnecessary accents',
   'tilde-contexto': 'Accents that depend on the sentence',
   parecida: 'Words that sound the same',
