@@ -74,6 +74,8 @@ function tarjetas(casa: Casa): StateField<Tooltip | null> {
     update(v, tr) {
       for (const e of tr.effects) if (e.is(abre)) return e.value && tarjeta(casa, e.value.aviso, e.value.foco);
       if (!v || tr.docChanged) return null;
+      // Al tocar una nota que no tenía el foco, llegan cambios que no mueven el cursor.
+      if (!tr.selection) return v;
       // Al soltar el ratón, el editor repite la selección: la tarjeta solo se va si el cursor sale de la palabra.
       const { head, empty } = tr.newSelection.main;
       return empty && head >= v.pos && head <= (v.end ?? v.pos) ? v : null;
@@ -314,7 +316,9 @@ export function extension(casa: Casa): Extension {
         if (e.button !== 0 || e.detail > 1 || !vista.state.selection.main.empty) return false;
         const p = vista.posAtCoords({ x: e.clientX, y: e.clientY });
         const a = p === null ? undefined : vista.state.field(campo).avisos.find((x) => x.ini <= p && p <= x.fin);
-        if (a) vista.dispatch({ effects: abre.of({ aviso: a, foco: false }) });
+        // El primer toque en una nota sin foco llega antes que el cursor: se pone aquí, para que la tarjeta no se cierre al llegar.
+        const { head } = vista.state.selection.main;
+        if (a && p !== null) vista.dispatch({ ...(head < a.ini || head > a.fin ? { selection: { anchor: p } } : {}), effects: abre.of({ aviso: a, foco: false }) });
         return false;
       },
     }),

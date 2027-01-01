@@ -1,6 +1,6 @@
 # Where these files come from
 
-They are built from the main Palma repository, https://github.com/DuckTapeKiller/palma, at commit 66278d5. Do not edit them here.
+They are built from the main Palma repository, https://github.com/DuckTapeKiller/palma, at commit 1c6e91e. Do not edit them here.
 
 | File | What it is | Source in the main repository |
 | --- | --- | --- |

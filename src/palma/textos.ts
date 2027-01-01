@@ -265,6 +265,8 @@ const REGLAS_EN: Record<string, string> = {
   'mayuscula-sobra': 'Unnecessary capitals in mid-sentence',
   comillas: 'Quotation marks',
   'punto-dentro': 'Full stop before a closing quotation mark or bracket',
+  'punto-final': 'Missing full stop at the end of a paragraph',
+  abreviatura: 'Abbreviations without their full stop',
   raya: 'Dashes and hyphens',
   coma: 'Comma before “pero” and “sino”',
   cifras: 'Dates, times and figures',

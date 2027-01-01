@@ -231,6 +231,20 @@
     "ejemplo": "(Eso creo.) → (Eso creo)."
   },
   {
+    "id": "punto-final",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Punto que falta al final del párrafo",
+    "ejemplo": "No vino nadie más → No vino nadie más."
+  },
+  {
+    "id": "abreviatura",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Abreviaturas sin punto",
+    "ejemplo": "el Sr Pérez → el Sr. Pérez"
+  },
+  {
     "id": "raya",
     "clase": "puntuacion",
     "encendida": true,

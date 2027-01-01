@@ -75,7 +75,7 @@ Palma has been tested in Obsidian on a Mac. It is allowed on phones and tablets,
 
 ## Limits
 
-- In a test of 697 Spanish mistakes, Palma finds 385 without the model and 488 with it.
+- In a test of 1,000 Spanish sentences kept apart from the ones used to write its rules, Palma gets 748 right without the model. What it misses most are wrong prepositions, adjectives far from their noun and pronouns. The model finds some of those.
 - What it marks as possible is often right as it stands. Read the sentence before you accept.
 - It does not judge style, tone or facts.
 - A short sentence in a language very close to Spanish, such as Portuguese, can be mistaken for Spanish.
