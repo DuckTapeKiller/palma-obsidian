@@ -1,21 +1,26 @@
 import { type Extension, Prec, type Range, StateEffect, StateField, type Text } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, keymap, showTooltip, type Tooltip, ViewPlugin, type ViewUpdate } from '@codemirror/view';
-import { claveDe, pareja, recoloca } from './palma/edicion';
+import { claveDe, iguales, pareja, recoloca, une } from './palma/edicion';
 import { trazos } from './palma/logo';
+import type { Lectura, Lengua } from './palma/modelo';
 import { idiomaDelAviso, rotulo, texto, type Clave } from './palma/textos';
 import { seAprende, type Aviso, type Clase } from './palma/tipos';
 
 /** Lo que el editor necesita del plugin. */
 export interface Casa {
   revisa(texto: string): Promise<Aviso[] | null>;
+  /** Lo mismo, y además lo dudoso. */
+  revisaAFondo(texto: string): Promise<Aviso[] | null>;
+  /** El modelo pequeño lee otro rato. */
+  lee(texto: string): Promise<Lectura | 'falla'>;
+  /** En la nota hay texto en esas lenguas y no está su modelo. */
+  sinModelo(ls: Lengua[]): void;
   activo(): boolean;
   ignorado(clave: string): boolean;
   aprende(palabra: string): void;
   ignora(clave: string): void;
   apaga(reglas: string[]): void;
   cuenta(vista: EditorView, cuantos: number): void;
-  /** Ha cambiado su texto, o tiene otra nota. */
-  cambiado(vista: EditorView): void;
   /** Este editor se ha cerrado. */
   olvida(vista: EditorView): void;
 }
@@ -23,7 +28,16 @@ export interface Casa {
 const PAUSA = 350;
 /** Lo que se espera antes de señalar la palabra que se está escribiendo. */
 const CALMA = 1200;
-export const TRAZO: Record<Clase, string> = { ortografia: 'grafia', tildes: 'grafia', confusiones: 'frase', gramatica: 'frase', puntuacion: 'signo' };
+/** Lo que se espera, con la nota quieta, para leerla a fondo: más cuanto más larga. */
+const reposo = (texto: string): number => 500 + texto.length / 50;
+const TRAZO: Record<Clase, string> = { ortografia: 'grafia', tildes: 'grafia', confusiones: 'frase', gramatica: 'frase', puntuacion: 'signo' };
+
+/** Lo dudoso lleva un trazo propio, sea de la familia que sea. */
+const trazo = (a: Aviso): string => (a.dudoso ? 'dudosa' : TRAZO[a.clase]);
+/** Las mayúsculas que propone el modelo sobran casi siempre en versos, títulos y listas. */
+const MAYUSCULAS = ['mayuscula', 'mayuscula-sobra', 'nombre', 'en:ModelCapital'];
+/** De lo dudoso solo se señala lo que se puede corregir. */
+const seSenala = (a: Aviso): boolean => !a.dudoso || (a.propuestas.length > 0 && !(a.modelo && MAYUSCULAS.includes(a.regla)));
 
 const pon = StateEffect.define<Aviso[]>();
 const abre = StateEffect.define<{ aviso: Aviso; foco: boolean } | null>();
@@ -32,7 +46,7 @@ export const otraVez = StateEffect.define<null>();
 
 const lineas = (d: Text): string => d.toString();
 /** Si la nota pide en sus propiedades que Palma no la revise. */
-export const callada = (texto: string): boolean => /^---\n(?:(?!---).*\n)*?palma: *(?:false|no)\s*\n/.test(texto.slice(0, 4000));
+const callada = (texto: string): boolean => /^---\n(?:(?!---).*\n)*?palma: *(?:false|no)\s*\n/.test(texto.slice(0, 4000));
 
 /** Los avisos y sus subrayados, que viajan con el texto. */
 const campo = StateField.define<{ avisos: Aviso[]; marcas: DecorationSet }>({
@@ -48,7 +62,7 @@ const campo = StateField.define<{ avisos: Aviso[]; marcas: DecorationSet }>({
     }
     for (const e of tr.effects) if (e.is(pon)) avisos = e.value;
     if (avisos === v.avisos) return v;
-    const rs: Range<Decoration>[] = avisos.map((a) => Decoration.mark({ class: `palma-marca palma-${TRAZO[a.clase]}` }).range(a.ini, a.fin));
+    const rs: Range<Decoration>[] = avisos.map((a) => Decoration.mark({ class: `palma-marca palma-${trazo(a)}` }).range(a.ini, a.fin));
     return { avisos, marcas: Decoration.set(rs, true) };
   },
   provide: (f) => EditorView.decorations.from(f, (v) => v.marcas),
@@ -99,7 +113,9 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
       };
       const cabeza = dom.createDiv({ cls: 'palma-cabeza' });
       const dice = cabeza.createDiv({ cls: 'palma-dice' });
-      dice.createDiv({ cls: `palma-clase palma-${TRAZO[a.clase]}`, text: rotulo(a) });
+      const alto = dice.createDiv({ cls: 'palma-alto' });
+      alto.createSpan({ cls: `palma-clase palma-${trazo(a)}`, text: rotulo(a) });
+      if (a.dudoso) alto.createSpan({ cls: 'palma-posible', text: di('posible') });
       // Con «aria-label», Obsidian repetiría el mensaje en un globo.
       dice.createDiv({ cls: 'palma-mensaje', text: a.mensaje, attr: { id } });
       logo(cabeza.createDiv({ cls: 'palma-logo' }), 32);
@@ -179,24 +195,35 @@ function revisor(casa: Casa): Extension {
       /** Hay una revisión en marcha; si el texto cambia mientras tanto, se hace otra al acabar. */
       private ocupado = false;
       private otra = false;
+      /** La lectura a fondo que espera, y cuántas veces ha cambiado algo: la que se quede vieja no cuenta. */
+      private espera: number | null = null;
+      private vuelta = 0;
 
       constructor(private readonly vista: EditorView) {
         // Desde ya, para que se le avise si el motor se cae antes de la primera revisión.
         casa.cuenta(vista, 0);
         this.luego(50);
-        casa.cambiado(vista);
       }
 
       update(u: ViewUpdate): void {
-        if (u.docChanged) casa.cambiado(this.vista);
         if (u.docChanged && u.transactions.some((t) => t.isUserEvent('input') || t.isUserEvent('delete'))) this.tecla = Date.now();
-        if (u.docChanged || u.transactions.some((t) => t.effects.some((e) => e.is(otraVez)))) this.luego(PAUSA);
+        if (u.docChanged || u.transactions.some((t) => t.effects.some((e) => e.is(otraVez)))) {
+          this.vuelta++;
+          this.para();
+          this.luego(PAUSA);
+        }
       }
 
       destroy(): void {
         this.vivo = false;
         if (this.reloj !== null) window.clearTimeout(this.reloj);
+        this.para();
         casa.olvida(this.vista);
+      }
+
+      private para(): void {
+        if (this.espera !== null) window.clearTimeout(this.espera);
+        this.espera = null;
       }
 
       private luego(ms: number): void {
@@ -224,10 +251,44 @@ function revisor(casa: Casa): Extension {
           this.luego(0);
         }
         const ahora = lineas(this.vista.state.doc);
+        // Lo dudoso que ya estaba se queda hasta que la nota se vuelva a leer a fondo.
+        const dudosos = calla ? [] : this.vista.state.field(campo).avisos.filter((a) => a.dudoso);
+        this.pinta(une(recoloca(todos, texto, ahora), dudosos), ahora);
+        if (calla || ahora !== texto) return;
+        this.para();
+        const vuelta = this.vuelta;
+        this.espera = window.setTimeout(() => {
+          this.espera = null;
+          void this.aFondo(texto, vuelta);
+        }, reposo(texto));
+      }
+
+      /** La segunda pasada, con lo dudoso y lo que lee el modelo pequeño a ratos. Se deja en cuanto cambia algo. */
+      private async aFondo(texto: string, vuelta: number): Promise<void> {
+        const vale = (): boolean => this.vivo && vuelta === this.vuelta;
+        const todos = await casa.revisaAFondo(texto);
+        if (!todos || !vale()) return;
+        const viejos = this.vista.state.field(campo).avisos.filter((a) => a.modelo);
+        for (let leido = 0; leido < 1; ) {
+          const l = await casa.lee(texto);
+          if (!vale()) return;
+          if (l === 'falla') {
+            this.pinta(todos, texto);
+            return;
+          }
+          leido = l.leido;
+          const hay = une(todos, l.avisos);
+          this.pinta(leido < 1 ? une(hay, viejos) : hay, texto);
+          if (leido === 1 && l.faltan.length > 0) casa.sinModelo(l.faltan);
+        }
+      }
+
+      private pinta(todos: Aviso[], ahora: string): void {
         const { head, empty } = this.vista.state.selection.main;
         const pronto = Date.now() - this.tecla < CALMA;
         let falta = false;
-        const avisos = recoloca(todos, texto, ahora).filter((a) => {
+        const avisos = todos.filter((a) => {
+          if (!seSenala(a)) return false;
           if (pronto && empty && a.fin === head) {
             falta = true;
             return false;
@@ -235,7 +296,7 @@ function revisor(casa: Casa): Extension {
           return !casa.ignorado(claveDe(ahora, a));
         });
         if (falta && this.reloj === null) this.luego(CALMA);
-        this.vista.dispatch({ effects: pon.of(avisos) });
+        if (!iguales(avisos, this.vista.state.field(campo).avisos)) this.vista.dispatch({ effects: pon.of(avisos) });
         casa.cuenta(this.vista, avisos.length);
       }
     },

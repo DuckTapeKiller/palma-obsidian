@@ -30,6 +30,13 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: npm ci
+      # Obsidian's review uses the newest rules, so an older set here proves nothing.
+      - name: The official Obsidian ESLint plugin is the latest one
+        run: |
+          here="$(node -p "require('eslint-plugin-obsidianmd/package.json').version")"
+          latest="$(npm view eslint-plugin-obsidianmd version)"
+          echo "installed $here, latest $latest"
+          [[ "$here" == "$latest" ]] || { echo "::error::Merge Dependabot's pull request for eslint-plugin-obsidianmd $latest first."; exit 1; }
       - name: Lint, check the types and build
         run: npm run build
       - uses: actions/upload-artifact@v7

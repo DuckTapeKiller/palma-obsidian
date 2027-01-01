@@ -33,15 +33,15 @@ In the settings you can choose:
 - Spanish or English for the menus.
 - Which rules you want. Spanish rules can be turned off one by one and English rules by group; the card turns off any single rule.
 
-## Check a note thoroughly
+## What it is less sure of
 
-The command **Check this note thoroughly** opens a list with every correction in the note and adds the ones Palma is less sure of, marked as possible.
+A dashed underline marks something that may be right as it stands. Its card says **possible**, and you decide.
 
-For this list Palma can also use two small language models, one for Spanish and one for English, that read each whole sentence. They find mistakes the rules cannot see: a wrong preposition, a missing word, an agreement between words that are far apart.
+To find more of these, Palma can use two small language models, one for Spanish and one for English, that read each whole sentence. They find mistakes the rules cannot see: a wrong preposition, a missing word, an agreement between words that are far apart. Palma reads the note when you stop typing, so in a long one these underlines take a little longer to appear.
 
 The models are not part of the plugin, because they would make it about 180 MB. You decide whether to download them:
 
-- The list offers the model for a language the first time it finds text in that language. Nothing is downloaded until you press **Download**. You can also do it in **Settings → Palma**.
+- Palma offers the model for a language once, the first time it finds text in that language. Nothing is downloaded until you press **Download**. After that, you can do it in **Settings → Palma**.
 - Each model is one file of about 66 MB and is downloaded once, from [the `modelos` folder of this repository](modelos). Palma checks that the file is exactly the one it expects.
 - They are kept in Obsidian's own storage on that device, outside your vault, so they do not sync and each device downloads its own.
 - They run on your device. Your notes are never sent.
@@ -51,7 +51,7 @@ Without the models everything else works the same.
 
 ## Commands
 
-There are four: check the note thoroughly, go to the next correction, check or ignore the current note, and turn Palma on or off. You can give each one a shortcut in **Settings → Hotkeys**. Ignoring a note adds `palma: false` to its properties.
+There are three: go to the next correction, check or ignore the current note, and turn Palma on or off. You can give each one a shortcut in **Settings → Hotkeys**. Ignoring a note adds `palma: false` to its properties.
 
 ## Privacy
 
@@ -75,7 +75,7 @@ Palma has been tested in Obsidian on a Mac. It is allowed on phones and tablets,
 
 ## Limits
 
-- In a test of 697 Spanish mistakes, Palma finds 385 as you write and 488 when you check a note thoroughly with the model.
+- In a test of 697 Spanish mistakes, Palma finds 385 without the model and 488 with it.
 - What it marks as possible is often right as it stands. Read the sentence before you accept.
 - It does not judge style, tone or facts.
 - A short sentence in a language very close to Spanish, such as Portuguese, can be mistaken for Spanish.

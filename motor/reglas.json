@@ -80,15 +80,15 @@
     "id": "sujeto",
     "clase": "gramatica",
     "encendida": true,
-    "titulo": "Concordancia del pronombre y el verbo",
-    "ejemplo": "nosotros va → nosotros vamos"
+    "titulo": "Concordancia del sujeto y el verbo",
+    "ejemplo": "la gente que vinieron → la gente que vino"
   },
   {
     "id": "concordancia",
     "clase": "gramatica",
     "encendida": true,
     "titulo": "Otras concordancias, al revisar a fondo",
-    "ejemplo": "la gente que vinieron → la gente que vino"
+    "ejemplo": "el resultado de las pruebas llegaron → el resultado de las pruebas llegó"
   },
   {
     "id": "falta-o-sobra",
@@ -117,6 +117,20 @@
     "encendida": true,
     "titulo": "«La» por «le»",
     "ejemplo": "la dije que no → le dije que no"
+  },
+  {
+    "id": "le-les",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "«Le» y «les»",
+    "ejemplo": "le dije a mis padres → les dije a mis padres"
+  },
+  {
+    "id": "modo",
+    "clase": "gramatica",
+    "encendida": true,
+    "titulo": "Tiempos y modos del verbo",
+    "ejemplo": "quiero que vienes → quiero que vengas"
   },
   {
     "id": "contraccion",
@@ -338,7 +352,7 @@
   {
     "id": "posesivo",
     "clase": "gramatica",
-    "encendida": false,
+    "encendida": true,
     "titulo": "«Detrás mío» y parecidos",
     "ejemplo": "detrás mío → detrás de mí"
   }

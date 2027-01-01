@@ -16,9 +16,11 @@ export interface Ajustes extends Lenguas {
   reglas: Record<string, boolean>;
   palabras: string[];
   ignorados: string[];
+  /** De qué lenguas se ha ofrecido ya el modelo. */
+  ofrecidos: Lengua[];
 }
 
-export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, reglas: {}, palabras: [], ignorados: [] };
+export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, reglas: {}, palabras: [], ignorados: [], ofrecidos: [] };
 
 /** Solo entra lo que tiene la forma debida: el archivo puede venir de otra versión o a medias. */
 export function limpia(x: unknown): Ajustes {
@@ -29,8 +31,12 @@ export function limpia(x: unknown): Ajustes {
   const v = VARIEDADES.find((x) => x === o.variedad) ?? 'ES';
   const c = COMILLAS.find((x) => x === o.comillas) ?? 'angulares';
   const i = o.interfaz === 'es' || o.interfaz === 'en' ? o.interfaz : null;
-  return { encendido: o.encendido !== false, es: o.es !== false, en: o.en !== false, dialecto: d, variedad: v, comillas: c, interfaz: i, reglas: Object.fromEntries(r), palabras: textos(o.palabras), ignorados: textos(o.ignorados) };
+  return { encendido: o.encendido !== false, es: o.es !== false, en: o.en !== false, dialecto: d, variedad: v, comillas: c, interfaz: i, reglas: Object.fromEntries(r), palabras: textos(o.palabras), ignorados: textos(o.ignorados), ofrecidos: LENGUAS.filter((l) => textos(o.ofrecidos).includes(l)) };
 }
+
+/** Aquí todo se señala en la nota: sobra lo que la extensión dice de su revisión a fondo. */
+const sinFondo = (t: string): string => t.replace(/(?:, al revisar a fondo|, in thorough checks| \(thorough checks\))$/, '');
+const nombreSuelta = (r: string): string => sinFondo(nombreInglesa(r));
 
 export class PaginaDeAjustes extends PluginSettingTab {
   constructor(
@@ -45,7 +51,7 @@ export class PaginaDeAjustes extends PluginSettingTab {
     const i = this.palma.idioma;
     const di = (k: Clave): string => this.palma.di(k);
     // Dos reglas que dicen lo mismo pueden llamarse igual: van juntas.
-    const sueltas = [...new Set(inglesasApagadas(a.reglas).map(nombreInglesa))];
+    const sueltas = [...new Set(inglesasApagadas(a.reglas).map(nombreSuelta))];
     return [
       {
         name: di('interfaz'),
@@ -87,7 +93,7 @@ export class PaginaDeAjustes extends PluginSettingTab {
       ...Object.entries(GRUPOS[i]).map(([clase, heading]): SettingDefinitionItem => ({
         type: 'group',
         heading,
-        items: reglas.filter((r) => r.clase === clase).map((r) => ({ name: tituloDe(r, i), desc: r.ejemplo, control: { type: 'toggle' as const, key: `regla:${r.id}` } })),
+        items: reglas.filter((r) => r.clase === clase).map((r) => ({ name: sinFondo(tituloDe(r, i)), desc: r.ejemplo, control: { type: 'toggle' as const, key: `regla:${r.id}` } })),
       })),
       ...(sueltas.length
         ? [
@@ -96,7 +102,7 @@ export class PaginaDeAjustes extends PluginSettingTab {
               heading: di('inglesas'),
               items: sueltas.map((name) => ({ name, searchable: false })),
               onDelete: (n) => {
-                void this.palma.cambia({ reglas: Object.fromEntries(Object.entries(this.palma.ajustes.reglas).filter(([r]) => nombreInglesa(r) !== sueltas[n])) }).then(() => {
+                void this.palma.cambia({ reglas: Object.fromEntries(Object.entries(this.palma.ajustes.reglas).filter(([r]) => nombreSuelta(r) !== sueltas[n])) }).then(() => {
                   this.update();
                 });
               },
