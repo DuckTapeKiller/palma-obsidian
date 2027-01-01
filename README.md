@@ -10,12 +10,6 @@
 
 <br>
 
-<p align="center">
-<a href="https://github.com/DuckTapeKiller/palma/blob/main/imagenes/palma.mp4"><img src="imagenes/video.png" width="800" alt="Watch the video about Palma: 45 seconds, with sound"></a>
-<br>
-<a href="https://github.com/DuckTapeKiller/palma/blob/main/imagenes/palma.mp4">Watch the video</a> (45 seconds, with sound)
-</p>
-
 ## What it does
 
 Palma underlines mistakes in your notes. Click one and a small card explains it and offers the correction. The card takes its colours and fonts from your theme.
@@ -53,8 +47,6 @@ In the settings you can choose:
 Right-click a word and choose **Synonyms**, or use the command of the same name, which is the way to do it on a phone. Palma lists them by meaning, already in the form the sentence needs: for «son muy rápidas» it offers «veloces», and for «la casa blanca», «el domicilio blanco». In English, “walked” gives “strolled” and “a house” gives “an abode”. The card of a mistake has the same button when the corrected word has synonyms.
 
 Both lists work offline. The Spanish one is the one LibreOffice uses, cleaned up, with about 21,000 words. The English one joins Open English WordNet, which separates the meanings, and the Moby Thesaurus, with entries for about 41,000 words.
-
-Synonyms, **Desktop only** and changing all the quotation marks at once arrive with version 1.0.2.
 
 ## What it is less sure of
 
