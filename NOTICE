@@ -83,3 +83,18 @@ LanguageTool 6.6 (LGPL 2.1 o posterior) — https://github.com/languagetool-org/
   © Marcin Miłkowski, Daniel Naber y quienes han colaborado en las reglas inglesas de LanguageTool; diccionarios ingleses de
   english-pos-dict 0.6 (LGPL 2.1), de Jaume Ortolà. Una parte de esas reglas, pasadas a otro formato, sus dos diccionarios sin cambios y
   56 reglas de Palma forman languagetool-en.dat, con la misma licencia. Cómo está hecho, en datos/languagetool-en/LEEME.md.
+
+SINÓNIMOS (datos/sinonimos.txt y datos/sinonimos-en.txt; en el plugin de Obsidian, dentro de main.js)
+
+Tesauro español de RLA-ES, el de LibreOffice (LGPL 2.1) — https://github.com/sbosio/rla-es
+  OpenThesaurus-es, de Marcelo Garrone y quienes colaboraron en él. Limpio, con erratas corregidas y con grupos añadidos para Palma. El
+  archivo se ofrece con esa misma licencia, cuyo texto va en LICENSE-LanguageTool.txt (datos/languagetool/COPYING.txt en el código), que
+  es el mismo. Cómo está hecho y cómo se rehace, en datos/sinonimos/LEEME.md.
+
+Open English WordNet 2026 (CC BY 4.0 y licencia de WordNet) — https://github.com/globalwordnet/english-wordnet
+  © Open English WordNet team; derivado de Princeton WordNet, © Princeton University. De él salen los sentidos y los sinónimos ingleses,
+  sin las definiciones, elegidos y ordenados para Palma. Las dos licencias van en LICENSE-WordNet.md (datos/sinonimos-en en el código).
+Moby Thesaurus II, de Grady Ward (dominio público) — https://www.gutenberg.org/ebooks/3202
+  Decide qué palabras emparentadas de WordNet valen como sinónimas, y en qué orden.
+Lista de frecuencias de Harper (Apache-2.0) — https://github.com/Automattic/harper
+  Dice qué palabras son corrientes. Cómo está hecho y cómo se rehace, en datos/sinonimos-en/LEEME.md.

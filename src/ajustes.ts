@@ -10,6 +10,8 @@ import { LENGUAS, losQueHay, megas } from './modelos';
 
 export interface Ajustes extends Lenguas {
   encendido: boolean;
+  /** En el teléfono y la tableta, nada. */
+  soloEscritorio: boolean;
   /** El idioma de los menús; `null` si no se ha elegido: el de Obsidian. */
   interfaz: Idioma | null;
   /** Reglas cuyo estado ha cambiado la persona. */
@@ -20,7 +22,7 @@ export interface Ajustes extends Lenguas {
   ofrecidos: Lengua[];
 }
 
-export const DE_FABRICA: Ajustes = { encendido: true, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, reglas: {}, palabras: [], ignorados: [], ofrecidos: [] };
+export const DE_FABRICA: Ajustes = { encendido: true, soloEscritorio: false, es: true, en: true, dialecto: 'GB', variedad: 'ES', comillas: 'angulares', interfaz: null, reglas: {}, palabras: [], ignorados: [], ofrecidos: [] };
 
 /** Solo entra lo que tiene la forma debida: el archivo puede venir de otra versión o a medias. */
 export function limpia(x: unknown): Ajustes {
@@ -31,7 +33,7 @@ export function limpia(x: unknown): Ajustes {
   const v = VARIEDADES.find((x) => x === o.variedad) ?? 'ES';
   const c = COMILLAS.find((x) => x === o.comillas) ?? 'angulares';
   const i = o.interfaz === 'es' || o.interfaz === 'en' ? o.interfaz : null;
-  return { encendido: o.encendido !== false, es: o.es !== false, en: o.en !== false, dialecto: d, variedad: v, comillas: c, interfaz: i, reglas: Object.fromEntries(r), palabras: textos(o.palabras), ignorados: textos(o.ignorados), ofrecidos: LENGUAS.filter((l) => textos(o.ofrecidos).includes(l)) };
+  return { encendido: o.encendido !== false, soloEscritorio: o.soloEscritorio === true, es: o.es !== false, en: o.en !== false, dialecto: d, variedad: v, comillas: c, interfaz: i, reglas: Object.fromEntries(r), palabras: textos(o.palabras), ignorados: textos(o.ignorados), ofrecidos: LENGUAS.filter((l) => textos(o.ofrecidos).includes(l)) };
 }
 
 /** Aquí todo se señala en la nota: sobra lo que la extensión dice de su revisión a fondo. */
@@ -72,6 +74,7 @@ export class PaginaDeAjustes extends PluginSettingTab {
         },
       },
       { name: di('revisa'), desc: di('revisaNota'), control: { type: 'toggle', key: 'encendido' } },
+      { name: di('soloEscritorio'), desc: di('soloEscritorioAyuda'), control: { type: 'toggle', key: 'soloEscritorio' } },
       {
         type: 'group',
         heading: di('lenguas'),
@@ -199,7 +202,7 @@ export class PaginaDeAjustes extends PluginSettingTab {
 
   getControlValue(key: string): unknown {
     const a = this.palma.ajustes;
-    if (key === 'encendido' || key === 'es' || key === 'en' || key === 'dialecto' || key === 'variedad' || key === 'comillas') return a[key];
+    if (key === 'encendido' || key === 'soloEscritorio' || key === 'es' || key === 'en' || key === 'dialecto' || key === 'variedad' || key === 'comillas') return a[key];
     const id = key.replace('regla:', '');
     return a.reglas[id] ?? reglas.find((r) => r.id === id)?.encendida ?? true;
   }
@@ -221,7 +224,7 @@ export class PaginaDeAjustes extends PluginSettingTab {
       if (comillas) await this.palma.cambia({ comillas });
       return;
     }
-    await this.palma.cambia(key === 'encendido' || key === 'es' || key === 'en' ? { [key]: v } : { reglas: { ...this.palma.ajustes.reglas, [key.replace('regla:', '')]: v } });
+    await this.palma.cambia(key === 'encendido' || key === 'soloEscritorio' || key === 'es' || key === 'en' ? { [key]: v } : { reglas: { ...this.palma.ajustes.reglas, [key.replace('regla:', '')]: v } });
   }
 }
 

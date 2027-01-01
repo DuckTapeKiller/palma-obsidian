@@ -1,10 +1,11 @@
 import { type Extension, Prec, type Range, StateEffect, StateField, type Text } from '@codemirror/state';
-import { Decoration, type DecorationSet, EditorView, keymap, showTooltip, type Tooltip, ViewPlugin, type ViewUpdate } from '@codemirror/view';
-import { claveDe, iguales, pareja, recoloca, une } from './palma/edicion';
+import { Decoration, type DecorationSet, EditorView, keymap, showTooltip, type Tooltip, type TooltipView, repositionTooltips, tooltips, ViewPlugin, type ViewUpdate } from '@codemirror/view';
+import { Platform, setIcon } from 'obsidian';
+import { claveDe, iguales, pareja, recoloca, todasLasComillas, une } from './palma/edicion';
 import { trazos } from './palma/logo';
 import type { Lectura, Lengua } from './palma/modelo';
 import { idiomaDelAviso, rotulo, texto, type Clave } from './palma/textos';
-import { seAprende, type Aviso, type Clase } from './palma/tipos';
+import { seAprende, type Aviso, type Clase, type Sinonimos } from './palma/tipos';
 
 /** Lo que el editor necesita del plugin. */
 export interface Casa {
@@ -21,6 +22,8 @@ export interface Casa {
   ignora(clave: string): void;
   apaga(reglas: string[]): void;
   cuenta(vista: EditorView, cuantos: number): void;
+  /** Los sinónimos de la palabra que hay en ese sitio del texto; `null` si no hay o no toca darlos. */
+  sinonimos(texto: string, sitio: number): Promise<Sinonimos | null>;
   /** Este editor se ha cerrado. */
   olvida(vista: EditorView): void;
 }
@@ -40,7 +43,7 @@ const MAYUSCULAS = ['mayuscula', 'mayuscula-sobra', 'nombre', 'en:ModelCapital']
 const seSenala = (a: Aviso): boolean => !a.dudoso || (a.propuestas.length > 0 && !(a.modelo && MAYUSCULAS.includes(a.regla)));
 
 const pon = StateEffect.define<Aviso[]>();
-const abre = StateEffect.define<{ aviso: Aviso; foco: boolean } | null>();
+const abre = StateEffect.define<{ aviso: Aviso; foco: boolean } | { sinonimos: Sentidos } | null>();
 /** Pide otra revisión sin que haya cambiado el texto. */
 export const otraVez = StateEffect.define<null>();
 
@@ -72,7 +75,7 @@ function tarjetas(casa: Casa): StateField<Tooltip | null> {
   return StateField.define<Tooltip | null>({
     create: () => null,
     update(v, tr) {
-      for (const e of tr.effects) if (e.is(abre)) return e.value && tarjeta(casa, e.value.aviso, e.value.foco);
+      for (const e of tr.effects) if (e.is(abre)) return e.value && ('aviso' in e.value ? tarjeta(casa, e.value.aviso, e.value.foco) : tarjetaDeSinonimos(e.value.sinonimos));
       if (!v || tr.docChanged) return null;
       // Al tocar una nota que no tenía el foco, llegan cambios que no mueven el cursor.
       if (!tr.selection) return v;
@@ -90,6 +93,84 @@ export function logo(en: HTMLElement, lado: number): void {
   for (const t of trazos()) s.createSvg('rect', { attr: { ...t, height: 1 } });
 }
 
+/** Cierra la tarjeta y devuelve el cursor al texto. */
+function cierra(vista: EditorView): void {
+  vista.dispatch({ effects: abre.of(null) });
+  vista.focus();
+}
+
+function boton(en: HTMLElement, texto: string, cls: string, f: () => void): void {
+  const b = en.createEl('button', { cls });
+  b.createSpan({ text: texto, cls: 'palma-palabra' });
+  b.addEventListener('click', f);
+}
+
+/** Enseña lo que la tarjeta guardaba, y la vuelve a colocar, porque ha crecido. */
+function botonMas(en: HTMLElement, vista: EditorView, nombre: string, f: () => void): void {
+  const b = en.createEl('button', { cls: 'palma-mas', attr: { 'aria-label': nombre, 'aria-expanded': 'false' } });
+  setIcon(b, 'more-horizontal');
+  b.addEventListener('click', () => {
+    b.remove();
+    f();
+    repositionTooltips(vista);
+  });
+}
+
+/** Lo que se ve de la nota en el móvil: ni el teclado ni las barras de Obsidian dejan ver lo que hay detrás. */
+function aLaVista(vista: EditorView): { top: number; left: number; bottom: number; right: number } {
+  const { ownerDocument: doc } = vista.dom;
+  const win = doc.defaultView ?? window;
+  const mide = (v: string): number => parseFloat(win.getComputedStyle(doc.documentElement).getPropertyValue(v)) || 0;
+  const teclado = mide('--keyboard-height');
+  let bottom = Math.min(win.innerHeight - teclado, win.visualViewport?.height ?? win.innerHeight);
+  let top = mide('--safe-area-inset-top');
+  const caja = (e: Element | null | undefined): DOMRect | null => {
+    const r = e?.getBoundingClientRect();
+    return r && r.height > 0 && r.width > 0 ? r : null;
+  };
+  for (const barra of ['.mobile-toolbar', '.mobile-navbar']) {
+    const r = caja(doc.querySelector(barra));
+    if (r && r.top > win.innerHeight / 4) bottom = Math.min(bottom, r.top);
+  }
+  const cabecera = caja(vista.dom.closest('.workspace-leaf-content')?.querySelector('.view-header'));
+  if (cabecera) top = Math.max(top, cabecera.bottom);
+  return { top: top + 4, left: 0, bottom: bottom - 4, right: win.innerWidth };
+}
+
+/** Lo que comparten las dos tarjetas: el teclado, el sitio y el ancho. */
+function marco(vista: EditorView, dom: HTMLElement, foco: boolean): TooltipView {
+  // Pulsar en la tarjeta no quita el cursor del texto.
+  dom.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+  });
+  dom.addEventListener('keydown', (e) => {
+    const bs = Array.from(dom.querySelectorAll('button'));
+    const i = bs.indexOf(dom.ownerDocument.activeElement as HTMLButtonElement);
+    const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Tab: e.shiftKey ? -1 : 1 }[e.key];
+    if (e.key === 'Escape') cierra(vista);
+    else if (paso) bs[(i + paso + bs.length) % bs.length]?.focus();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  return {
+    dom,
+    overlap: true,
+    // Que no se salga del panel, que la cortaría.
+    getCoords: (pos) => {
+      const c = vista.coordsAtPos(pos) ?? vista.dom.getBoundingClientRect();
+      const e = vista.dom.getBoundingClientRect();
+      const left = Math.max(e.left + 4, Math.min(c.left, e.right - dom.offsetWidth - 12));
+      return { left, right: left, top: c.top - 4, bottom: c.bottom + 4 };
+    },
+    mount: () => {
+      // En un panel estrecho, la tarjeta no puede ser más ancha que él.
+      dom.setCssStyles({ maxWidth: `${vista.dom.clientWidth - 16}px` });
+      if (foco) dom.querySelector('button')?.focus();
+    },
+  };
+}
+
 /** Para que cada tarjeta tenga su nombre, aunque haya una en cada panel. */
 let numero = 0;
 
@@ -104,15 +185,6 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
       const idioma = idiomaDelAviso(a);
       const di = (k: Clave): string => texto(idioma, k);
       const dom = createDiv({ cls: 'palma-tarjeta', attr: { role: 'dialog', lang: idioma, 'aria-labelledby': id } });
-      const cierra = (): void => {
-        vista.dispatch({ effects: abre.of(null) });
-        vista.focus();
-      };
-      const boton = (en: HTMLElement, texto: string, cls: string, f: () => void): void => {
-        const b = en.createEl('button', { cls });
-        b.createSpan({ text: texto, cls: 'palma-palabra' });
-        b.addEventListener('click', f);
-      };
       const cabeza = dom.createDiv({ cls: 'palma-cabeza' });
       const dice = cabeza.createDiv({ cls: 'palma-dice' });
       const alto = dice.createDiv({ cls: 'palma-alto' });
@@ -120,11 +192,12 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
       if (a.dudoso) alto.createSpan({ cls: 'palma-posible', text: di('posible') });
       // Con «aria-label», Obsidian repetiría el mensaje en un globo.
       dice.createDiv({ cls: 'palma-mensaje', text: a.mensaje, attr: { id } });
-      logo(cabeza.createDiv({ cls: 'palma-logo' }), 32);
-      if (a.propuestas.length) {
-        const ps = dom.createDiv({ cls: 'palma-propuestas' });
+      logo(cabeza.createDiv({ cls: 'palma-logo' }), Platform.isPhone ? 16 : 32);
+      const ps = a.propuestas.length ? dom.createDiv({ cls: 'palma-propuestas' }) : null;
+      if (ps) {
+        const primera = ps.createDiv({ cls: 'palma-fila' });
         a.propuestas.forEach((p, i) => {
-          boton(ps, p.trim() === '' ? di('espacio') : p, i ? 'palma-otra' : 'palma-primera', () => {
+          boton(i ? ps : primera, p.trim() === '' ? di('espacio') : p, i ? 'palma-otra' : 'palma-primera', () => {
             if (vista.state.sliceDoc(a.ini, a.fin) !== a.escrito) return;
             // Unas comillas o unas rayas se cambian las dos, y se deshacen de una vez.
             const o = i ? null : pareja(vista.state.field(campo).avisos, a);
@@ -134,56 +207,137 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
             vista.focus();
           });
         });
+        // El botón sale cuando se sabe que hay sinónimos. Tiene ya su sitio: no mueve nada.
+        const { doc } = vista.state;
+        void sentidosDe(casa, doc, a).then((s) => {
+          if (!s || !dom.isConnected || vista.state.doc !== doc) return;
+          boton(primera, di('sinonimos'), 'palma-ver', () => {
+            vista.dispatch({ effects: abre.of({ sinonimos: s }) });
+          });
+        });
+        const comillas = a.regla === 'comillas' ? todasLasComillas(vista.state.field(campo).avisos) : [];
+        if (comillas.length > 2) {
+          boton(ps, di('todasComillas'), 'palma-todas', () => {
+            // Los avisos viajan con el texto: se vuelven a mirar por si han cambiado. Todo se deshace de una vez.
+            const changes = todasLasComillas(vista.state.field(campo).avisos)
+              .filter((x) => vista.state.sliceDoc(x.ini, x.fin) === x.escrito)
+              .map((x) => ({ from: x.ini, to: x.fin, insert: x.propuestas[0] ?? '' }));
+            vista.dispatch({ changes, userEvent: 'input.complete', effects: abre.of(null) });
+            vista.focus();
+          });
+        }
+      }
+      // En el teléfono, lo que casi nunca se usa se guarda para que la tarjeta tape poco.
+      if (ps && Platform.isPhone) {
+        dom.addClass('palma-breve');
+        botonMas(ps, vista, di('mas'), () => {
+          dom.removeClass('palma-breve');
+        });
       }
       const pie = dom.createDiv({ cls: 'palma-pie' });
       if (seAprende(a.regla)) {
         boton(pie, di('aprende'), 'palma-accion', () => {
-          cierra();
+          cierra(vista);
           casa.aprende(a.escrito);
         });
       }
       boton(pie, di('ignora'), 'palma-accion', () => {
         const otro = pareja(vista.state.field(campo).avisos, a);
         const claves = [a, ...(otro ? [otro] : [])].map((x) => claveDe(lineas(vista.state.doc), x));
-        cierra();
+        cierra(vista);
         claves.forEach((k) => {
           casa.ignora(k);
         });
       });
       boton(pie, di('apaga'), 'palma-accion', () => {
-        cierra();
+        cierra(vista);
         casa.apaga([a.regla, ...(a.tambien ?? [])]);
       });
-      // Pulsar en la tarjeta no quita el cursor del texto.
-      dom.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-      });
-      dom.addEventListener('keydown', (e) => {
-        const bs = Array.from(dom.querySelectorAll('button'));
-        const i = bs.indexOf(dom.ownerDocument.activeElement as HTMLButtonElement);
-        const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Tab: e.shiftKey ? -1 : 1 }[e.key];
-        if (e.key === 'Escape') cierra();
-        else if (paso) bs[(i + paso + bs.length) % bs.length]?.focus();
-        else return;
-        e.preventDefault();
-        e.stopPropagation();
-      });
-      return {
-        dom,
-        overlap: true,
-        // Que no se salga del panel, que la cortaría.
-        getCoords: (pos) => {
-          const c = vista.coordsAtPos(pos) ?? vista.dom.getBoundingClientRect();
-          const e = vista.dom.getBoundingClientRect();
-          const left = Math.max(e.left + 4, Math.min(c.left, e.right - dom.offsetWidth - 12));
-          return { left, right: left, top: c.top - 4, bottom: c.bottom + 4 };
-        },
-        mount: () => {
-          // En un panel estrecho, la tarjeta no puede ser más ancha que él.
-          dom.setCssStyles({ maxWidth: `${vista.dom.clientWidth - 16}px` });
-          if (foco) dom.querySelector('button')?.focus();
-        },
-      };
+      return marco(vista, dom, foco);
+    },
+  };
+}
+
+/** Un sinónimo: lo que se lee en la tarjeta, y el cambio que hace en la nota. */
+interface Opcion {
+  ve: string;
+  ini: number;
+  fin: number;
+  pone: string;
+}
+/** Los sinónimos de lo que hay escrito en la nota entre `ini` y `fin`. */
+interface Sentidos {
+  ini: number;
+  fin: number;
+  escrito: string;
+  /** La palabra, ya corregida si estaba mal. */
+  titulo: string;
+  idioma: 'es' | 'en';
+  grupos: Opcion[][];
+}
+
+/** Las líneas de alrededor: bastan para saber en qué lengua está escrita la palabra. */
+function alrededor(doc: Text, ini: number, fin: number): { desde: number; hasta: number } {
+  return { desde: doc.lineAt(Math.max(0, ini - 800)).from, hasta: doc.lineAt(Math.min(doc.length, fin + 800)).to };
+}
+
+/** Los sinónimos de la palabra que hay en `sitio`. */
+async function sentidosEn(casa: Casa, doc: Text, sitio: number): Promise<Sentidos | null> {
+  const { desde: d, hasta } = alrededor(doc, sitio, sitio);
+  const s = await casa.sinonimos(doc.sliceString(d, hasta), sitio - d);
+  if (!s?.grupos.length) return null;
+  return { ini: s.ini + d, fin: s.fin + d, escrito: s.escrito, titulo: s.escrito, idioma: s.idioma, grupos: s.grupos.map((g) => g.map((o) => ({ ve: o.texto, ini: o.ini + d, fin: o.fin + d, pone: o.texto }))) };
+}
+
+/** Los de la palabra que propone un aviso. Se buscan en la frase corregida, y elegir uno corrige y cambia a la vez. */
+async function sentidosDe(casa: Casa, doc: Text, a: Aviso): Promise<Sentidos | null> {
+  const buena = a.propuestas[0] ?? '';
+  if (!/^[\p{L}-]+$/u.test(buena) || doc.sliceString(a.ini, a.fin) !== a.escrito) return null;
+  const { desde: d, hasta } = alrededor(doc, a.ini, a.fin);
+  const ini = a.ini - d;
+  const t = doc.sliceString(d, a.ini) + buena + doc.sliceString(a.fin, hasta);
+  const s = await casa.sinonimos(t, ini);
+  // En inglés, la palabra puede seguir en la partícula: «gave up».
+  const fin = s?.fin ?? 0;
+  if (!s?.grupos.length || s.ini !== ini || fin < ini + buena.length) return null;
+  const sobra = buena.length - (a.fin - a.ini);
+  const grupos = s.grupos.map((g) =>
+    g.map((o) => {
+      // El sinónimo puede llevarse el artículo o el adjetivo de al lado, pero siempre la palabra entera.
+      const [x, y] = [Math.min(o.ini, ini), Math.max(o.fin, fin)];
+      return { ve: o.texto, ini: x + d, fin: y - sobra + d, pone: t.slice(x, o.ini) + o.texto + t.slice(o.fin, y) };
+    }),
+  );
+  const hastaAqui = fin - sobra + d;
+  return { ini: a.ini, fin: hastaAqui, escrito: doc.sliceString(a.ini, hastaAqui), titulo: s.escrito, idioma: s.idioma, grupos };
+}
+
+/** Todos los sinónimos de una palabra, una franja por sentido. */
+function tarjetaDeSinonimos(s: Sentidos): Tooltip {
+  return {
+    pos: s.ini,
+    end: s.fin,
+    above: false,
+    create: (vista) => {
+      const id = `palma-mensaje-${++numero}`;
+      const dom = createDiv({ cls: 'palma-tarjeta palma-sinonimos', attr: { role: 'dialog', lang: s.idioma, 'aria-labelledby': id } });
+      const cabeza = dom.createDiv({ cls: 'palma-cabeza' });
+      const dice = cabeza.createDiv({ cls: 'palma-dice', attr: { id } });
+      dice.createSpan({ cls: 'palma-clase', text: texto(s.idioma, 'sinonimos') });
+      dice.createSpan({ cls: 'palma-mensaje', text: s.titulo });
+      logo(cabeza.createDiv({ cls: 'palma-logo' }), 16);
+      const lista = dom.createDiv({ cls: 'palma-sentidos' });
+      for (const g of s.grupos) {
+        const fila = lista.createDiv({ cls: 'palma-propuestas' });
+        for (const o of g) {
+          boton(fila, o.ve, 'palma-otra', () => {
+            if (vista.state.sliceDoc(s.ini, s.fin) !== s.escrito) return;
+            vista.dispatch({ changes: { from: o.ini, to: o.fin, insert: o.pone }, selection: { anchor: o.ini + o.pone.length }, userEvent: 'input.complete', effects: abre.of(null) });
+            vista.focus();
+          });
+        }
+      }
+      return marco(vista, dom, true);
     },
   };
 }
@@ -311,6 +465,7 @@ export function extension(casa: Casa): Extension {
     campo,
     t,
     revisor(casa),
+    ...(Platform.isMobile ? [tooltips({ tooltipSpace: aLaVista })] : []),
     EditorView.domEventHandlers({
       click: (e, vista) => {
         if (e.button !== 0 || e.detail > 1 || !vista.state.selection.main.empty) return false;
@@ -345,5 +500,27 @@ export function siguiente(vista: EditorView): boolean {
   if (!a) return false;
   vista.dispatch({ selection: { anchor: a.fin }, scrollIntoView: true });
   vista.dispatch({ effects: abre.of({ aviso: a, foco: true }) });
+  return true;
+}
+
+/** La palabra seleccionada o la del cursor: dónde empieza. `null` si no hay ninguna. */
+export function palabraEn(vista: EditorView): number | null {
+  const { from, to, head } = vista.state.selection.main;
+  const escrito = vista.state.sliceDoc(from, to);
+  if (/\S\s+\S/.test(escrito)) return null;
+  const w = vista.state.wordAt(from === to ? head : from + escrito.length - escrito.trimStart().length);
+  return w && /\p{L}/u.test(vista.state.sliceDoc(w.from, w.to)) ? w.from : null;
+}
+
+/** Abre la tarjeta con los sinónimos de la palabra que hay en `sitio`; si está mal escrita, los de la buena. Dice si tenía alguno. */
+export async function sinonimosDe(casa: Casa, vista: EditorView, sitio: number): Promise<boolean> {
+  const { doc } = vista.state;
+  const a = vista.state.field(campo).avisos.find((x) => x.ini <= sitio && sitio < x.fin);
+  const s = (await sentidosEn(casa, doc, sitio)) ?? (a ? await sentidosDe(casa, doc, a) : null);
+  if (!s) return false;
+  // Si mientras tanto ha cambiado la nota, la tarjeta ya no sirve.
+  if (vista.state.doc !== doc) return true;
+  vista.dispatch({ selection: { anchor: s.fin }, scrollIntoView: true });
+  vista.dispatch({ effects: abre.of({ sinonimos: s }) });
   return true;
 }

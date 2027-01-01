@@ -1,7 +1,7 @@
 import type { EditorView } from '@codemirror/view';
-import { type Editor, getLanguage, MarkdownView, Menu, Notice, Plugin, requestUrl, type TFile } from 'obsidian';
+import { type Editor, getLanguage, MarkdownView, Menu, Notice, Platform, Plugin, requestUrl, type TFile } from 'obsidian';
 import { apagadas, DE_FABRICA, limpia, orden, PaginaDeAjustes, type Ajustes } from './ajustes';
-import { extension, logo, otraVez, siguiente, type Casa } from './editor';
+import { extension, logo, otraVez, palabraEn, siguiente, sinonimosDe, type Casa } from './editor';
 import type { Lengua } from './palma/modelo';
 import { guardaModelo, megas, MODELOS, OtroArchivo, quitaModelos } from './modelos';
 import { cuantosAvisos, idiomaDe, noArrancaAqui, ofreceModelos, texto, type Clave, type Idioma } from './palma/textos';
@@ -36,12 +36,19 @@ export default class PalmaPlugin extends Plugin implements Casa {
         this.pintaBarra();
       }),
     );
+    this.registerEvent(
+      this.app.workspace.on('editor-menu', (m, editor) => {
+        const v = this.vista(editor);
+        if (!v || !this.daSinonimos() || palabraEn(v) === null) return;
+        m.addItem((i) => i.setTitle(this.di('sinonimos')).setIcon('book-a').onClick(() => void this.buscaSinonimos(editor)));
+      }),
+    );
     this.pintaBarra();
     this.ordenes();
 
     // Los datos del motor pesan: se abren cuando Obsidian ya se ve.
     this.app.workspace.onLayoutReady(() => {
-      if (this.ajustes.encendido) this.arranca();
+      if (this.activo()) this.arranca();
     });
   }
 
@@ -59,8 +66,19 @@ export default class PalmaPlugin extends Plugin implements Casa {
     this.addCommand({
       id: 'siguiente',
       name: this.di('siguiente'),
-      editorCallback: (editor) => {
-        this.siguiente(editor);
+      editorCheckCallback: (mira, editor) => {
+        if (this.enReposo()) return false;
+        if (!mira) this.siguiente(editor);
+        return true;
+      },
+    });
+    this.addCommand({
+      id: 'sinonimos',
+      name: this.di('sinonimos'),
+      editorCheckCallback: (mira, editor) => {
+        if (!this.daSinonimos()) return false;
+        if (!mira) void this.buscaSinonimos(editor);
+        return true;
       },
     });
     this.addCommand({
@@ -68,7 +86,7 @@ export default class PalmaPlugin extends Plugin implements Casa {
       name: this.di('nota'),
       checkCallback: (mira) => {
         const f = this.app.workspace.getActiveFile();
-        if (f?.extension !== 'md') return false;
+        if (f?.extension !== 'md' || this.enReposo()) return false;
         if (!mira) void this.cambiaNota(f);
         return true;
       },
@@ -76,8 +94,10 @@ export default class PalmaPlugin extends Plugin implements Casa {
     this.addCommand({
       id: 'encender',
       name: this.di('enciende'),
-      callback: () => {
-        void this.cambia({ encendido: !this.ajustes.encendido }).then(() => new Notice(this.di(this.ajustes.encendido ? 'haEncendido' : 'haApagado')));
+      checkCallback: (mira) => {
+        if (this.enReposo()) return false;
+        if (!mira) void this.cambia({ encendido: !this.ajustes.encendido }).then(() => new Notice(this.di(this.ajustes.encendido ? 'haEncendido' : 'haApagado')));
+        return true;
       },
     });
   }
@@ -133,6 +153,10 @@ export default class PalmaPlugin extends Plugin implements Casa {
   }
 
   private aplica(): void {
+    if (this.enReposo()) {
+      this.motor?.termina();
+      this.motor = null;
+    }
     this.motor?.ajusta(apagadas(this.ajustes), this.ajustes);
     this.repite();
     this.pintaBarra();
@@ -141,7 +165,12 @@ export default class PalmaPlugin extends Plugin implements Casa {
   // ─── lo que pide el editor ───
 
   activo(): boolean {
-    return this.ajustes.encendido;
+    return this.ajustes.encendido && !this.enReposo();
+  }
+
+  /** En el móvil, si se ha pedido que Palma trabaje solo en el ordenador. */
+  private enReposo(): boolean {
+    return this.ajustes.soloEscritorio && Platform.isMobile;
   }
 
   revisa(texto: string): ReturnType<Motor['revisa']> {
@@ -262,6 +291,24 @@ export default class PalmaPlugin extends Plugin implements Casa {
   private siguiente(editor?: Editor): void {
     const v = this.vista(editor);
     if (v && !siguiente(v)) new Notice(this.di('sinAvisos'));
+  }
+
+  private daSinonimos(): boolean {
+    return this.activo() && (this.ajustes.es || this.ajustes.en);
+  }
+
+  sinonimos(texto: string, sitio: number): ReturnType<Motor['sinonimos']> {
+    return this.daSinonimos() ? this.arranca().sinonimos(texto, sitio) : Promise.resolve(null);
+  }
+
+  private async buscaSinonimos(editor: Editor): Promise<void> {
+    const v = this.vista(editor);
+    const sitio = v ? palabraEn(v) : null;
+    if (!v || sitio === null) {
+      new Notice(this.di('sinPalabraAqui'));
+      return;
+    }
+    if (!(await sinonimosDe(this, v, sitio))) new Notice(this.di('sinSinonimos'));
   }
 
   private async cambiaNota(f: TFile): Promise<void> {

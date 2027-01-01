@@ -160,6 +160,43 @@ export class Ingles {
             wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
         }
     }
+    /**
+     * Los sinónimos de la palabra que hay en `sitio`, en la forma que pide la frase, con el mismo JSON que los españoles.
+     * @param {string} texto
+     * @param {Uint32Array | number[]} sitios
+     * @param {number} sitio
+     * @returns {string | undefined}
+     */
+    sinonimos(texto, sitios, sitio) {
+        const val3 = +sitio;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(texto, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray32ToWasm0(sitios, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 4, 4); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.ingles_sinonimos(this.__wbg_ptr, ptr0, len0, ptr1, len1, val3);
+        let v4;
+        if (ret[0] !== 0) {
+            v4 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v4;
+    }
+    /**
+     * `grupos`: el contenido de `sinonimos-en.txt`. Solo hace falta para `sinonimos`.
+     * @param {string} grupos
+     */
+    tesauro(grupos) {
+        const ptr0 = passStringToWasm0(grupos, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.ingles_tesauro(this.__wbg_ptr, ptr0, len0);
+    }
 }
 if (Symbol.dispose) Ingles.prototype[Symbol.dispose] = Ingles.prototype.free;
 function __wbg_get_imports() {

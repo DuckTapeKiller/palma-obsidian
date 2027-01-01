@@ -6,7 +6,7 @@ const comun = { bundle: true, target: 'es2022', charset: 'utf8', legalComments: 
 const obrero = await build({ ...comun, entryPoints: ['src/obrero.ts'], format: 'iife', write: false, minify: true });
 
 const banner = `/*! Palma, by DuckTapeKiller. Apache-2.0. Source, licences and credits: https://github.com/DuckTapeKiller/palma-obsidian
-It contains Harper (Apache-2.0), rules and dictionaries from LanguageTool (LGPL-2.1-or-later) and data under CC BY-SA 4.0. */`;
+It contains Harper (Apache-2.0), rules and dictionaries from LanguageTool (LGPL-2.1-or-later), synonyms from RLA-ES (LGPL-2.1) and data under CC BY-SA 4.0. */`;
 await build({
   ...comun,
   entryPoints: ['src/main.ts'],

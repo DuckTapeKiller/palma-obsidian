@@ -1,14 +1,14 @@
 // El motor corre aquí, en su propio hilo: por larga que sea la nota, Obsidian no se para.
-import { revisa, type Lenguas } from './palma/bilingue';
+import { revisa, trozosIngleses, type Lenguas } from './palma/bilingue';
 import { Lector, type Lectura } from './palma/modelo';
-import type { Aviso } from './palma/tipos';
+import type { Aviso, Sinonimos } from './palma/tipos';
 import { pesos } from './modelos';
 import { Ingles, initSync as abreIngles } from '../motor/palma_ingles.js';
 import { initSync as abreModelo, Modelo } from '../motor/palma_modelo.js';
 import { initSync, Palma } from '../motor/palma_wasm.js';
 
-export type Orden = { tipo: 'arranca'; wasm: string; datos: string; languagetool: string; modelo: string; ingles: string; reglasIngles: string } | { tipo: 'ajusta'; apagadas: string; propias: string; lenguas: Lenguas } | { tipo: 'revisa'; n: number; texto: string; fondo: boolean } | { tipo: 'lee'; n: number; texto: string } | { tipo: 'modelo' };
-export type Respuesta = { tipo: 'listo' } | { tipo: 'fallo'; que: string } | { tipo: 'avisos'; n: number; avisos: Aviso[] } | { tipo: 'lectura'; n: number; lectura: Lectura | 'falla' };
+export type Orden = { tipo: 'arranca'; wasm: string; datos: string; languagetool: string; modelo: string; ingles: string; reglasIngles: string; sinonimos: string; sinonimosIngles: string } | { tipo: 'sinonimos'; n: number; texto: string; sitio: number } | { tipo: 'ajusta'; apagadas: string; propias: string; lenguas: Lenguas } | { tipo: 'revisa'; n: number; texto: string; fondo: boolean } | { tipo: 'lee'; n: number; texto: string } | { tipo: 'modelo' };
+export type Respuesta = { tipo: 'listo' } | { tipo: 'fallo'; que: string } | { tipo: 'avisos'; n: number; avisos: Aviso[] } | { tipo: 'lectura'; n: number; lectura: Lectura | 'falla' } | { tipo: 'sinonimos'; n: number; hay: Sinonimos | null };
 
 const hilo = self as unknown as { postMessage(r: Respuesta): void; onmessage: ((e: MessageEvent<Orden>) => void) | null };
 let palma: Palma | null = null;
@@ -20,6 +20,7 @@ let comprimido = '';
 let reglasIngles = '';
 let ingles: Ingles | null = null;
 let fallos = 0;
+let conTesauro = false;
 
 async function daIngles(): Promise<Ingles | null> {
   if (fallos > 3) return null;
@@ -34,6 +35,7 @@ async function daIngles(): Promise<Ingles | null> {
         m = new Ingles(lenguas.dialecto);
       }
       ingles = m;
+      conTesauro = false;
       ingles.ajusta(apagadas, lenguas.dialecto);
     } catch (e) {
       falla(e);
@@ -47,6 +49,35 @@ function falla(e: unknown): void {
   fallos++;
   ingles = null;
   console.warn('Palma: el motor de inglés ha fallado.', e);
+}
+
+/** Los sinónimos: se quedan comprimidos hasta que alguien pide uno. */
+let tesauro = '';
+let tesauroIngles = '';
+
+/** Los de la palabra que hay en `sitio`, en la lengua en que está escrita. */
+async function sinonimos(p: Palma, texto: string, sitio: number): Promise<Sinonimos | null> {
+  // Revisar el texto dice qué está en inglés.
+  p.revisa(texto, true);
+  const trozo = trozosIngleses(p).find((t) => t.sitios.includes(sitio) || t.sitios.includes(sitio - 1));
+  if (trozo) {
+    const m = lenguas.en ? await daIngles() : null;
+    if (!m) return null;
+    try {
+      if (!conTesauro) m.tesauro(new TextDecoder().decode(await abre(tesauroIngles)));
+      conTesauro = true;
+      const hay = m.sinonimos(trozo.texto, trozo.sitios, sitio);
+      return hay ? { ...(JSON.parse(hay) as Sinonimos), idioma: 'en' } : null;
+    } catch (e) {
+      falla(e);
+      return null;
+    }
+  }
+  if (!lenguas.es) return null;
+  if (tesauro) p.tesauro(new TextDecoder().decode(await abre(tesauro)));
+  tesauro = '';
+  const hay = p.sinonimos(texto, true, sitio);
+  return hay ? { ...(JSON.parse(hay) as Sinonimos), idioma: 'es' } : null;
 }
 
 /** Los modelos pequeños: cada uno se carga al revisar a fondo un texto en su lengua, si se ha descargado. */
@@ -80,6 +111,8 @@ async function atiende(o: Orden): Promise<void> {
     comprimido = o.ingles;
     comprimidoModelo = o.modelo;
     reglasIngles = o.reglasIngles;
+    tesauro = o.sinonimos;
+    tesauroIngles = o.sinonimosIngles;
     initSync({ module: wasm as Uint8Array<ArrayBuffer> });
     palma = new Palma(datos);
     try {
@@ -97,6 +130,8 @@ async function atiende(o: Orden): Promise<void> {
     } catch (e) {
       falla(e);
     }
+  } else if (o.tipo === 'sinonimos') {
+    hilo.postMessage({ tipo: 'sinonimos', n: o.n, hay: palma ? await sinonimos(palma, o.texto, o.sitio) : null });
   } else if (o.tipo === 'modelo') {
     lector.olvida();
   } else if (o.tipo === 'lee') {

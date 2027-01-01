@@ -116,7 +116,7 @@
 
 /* La primera, la que casi siempre es, ocupa toda la fila. */
 .palma-tarjeta .palma-propuestas button.palma-primera {
-  flex-basis: 100%;
+  flex: 1;
   min-height: 34px;
   color: var(--text-accent);
   font-size: calc(var(--font-ui-medium) * 1.15);
@@ -125,6 +125,132 @@
 /* Algún tema pone los botones en mayúsculas: la palabra propuesta se ve como se va a escribir. */
 .palma-propuestas .palma-palabra {
   text-transform: none;
+}
+
+/* La propuesta y, a su derecha, el botón de los sinónimos. */
+.palma-fila {
+  display: flex;
+  flex-basis: 100%;
+}
+
+.palma-tarjeta .palma-propuestas button.palma-ver {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--font-ui-smaller);
+}
+
+/* Cambiar todas las comillas: está, pero no compite con la propuesta. */
+.palma-tarjeta .palma-propuestas button.palma-todas {
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--font-ui-small);
+}
+
+/* Lo que la tarjeta guarda: tres puntos al final de la fila. */
+.palma-tarjeta .palma-propuestas button.palma-mas {
+  justify-content: center;
+  margin-inline-start: auto;
+  color: var(--text-muted);
+}
+
+.palma-breve .palma-pie,
+.palma-tarjeta.palma-breve .palma-propuestas button.palma-ver {
+  display: none;
+}
+
+/* Los sinónimos: la palabra en el título y, debajo, una franja por sentido. Si no caben, se desplazan dentro de la tarjeta. */
+.cm-tooltip.palma-sinonimos {
+  display: flex;
+  flex-direction: column;
+  max-height: min(460px, 60vh);
+}
+.palma-sinonimos .palma-cabeza {
+  grid-template-columns: 1fr 16px;
+  align-items: center;
+  padding: 8px 12px 0;
+}
+
+.palma-sinonimos .palma-dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.palma-sinonimos .palma-clase {
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+}
+
+.palma-sinonimos .palma-mensaje {
+  color: var(--text-accent);
+  font-family: var(--font-text);
+  font-size: var(--font-ui-medium);
+}
+
+.palma-sentidos {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.palma-sentidos .palma-propuestas {
+  padding: 2px 4px 4px;
+}
+
+.palma-sentidos .palma-propuestas + .palma-propuestas {
+  border-top: var(--border-width) solid var(--background-modifier-border);
+}
+
+.palma-tarjeta .palma-sentidos button {
+  min-height: 28px;
+  padding: 2px 8px;
+}
+
+/* En el teléfono: menos margen, la propuesta y las demás en la misma fila, y el mensaje en tres renglones como mucho. */
+.is-mobile .cm-tooltip.palma-tarjeta {
+  overflow-y: auto;
+}
+
+.is-phone .palma-cabeza {
+  grid-template-columns: 1fr 16px;
+  padding: 8px 12px 2px;
+}
+
+.is-phone .palma-clase {
+  margin-bottom: 2px;
+}
+
+.is-phone .palma-mensaje {
+  font-size: var(--font-ui-smaller);
+  line-height: 1.35;
+}
+
+.is-phone .palma-sinonimos .palma-mensaje {
+  font-size: var(--font-ui-medium);
+}
+
+.is-phone .palma-breve .palma-mensaje {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.is-phone .palma-propuestas {
+  padding: 0 2px 2px;
+}
+
+.is-phone .palma-tarjeta .palma-propuestas button {
+  min-height: 38px;
+  padding: 4px 10px;
+}
+
+.is-phone .palma-breve .palma-fila {
+  flex-basis: auto;
 }
 
 .palma-pie {

@@ -198,6 +198,35 @@ export class Palma {
             wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
         }
     }
+    /**
+     * Los sinónimos de la palabra que hay en `sitio`, en la forma que pide la frase: `{ini, fin, escrito, grupos: [[{ini, fin, texto}]]}`, o nada si ahí no hay una palabra.
+     * @param {string} texto
+     * @param {boolean} markdown
+     * @param {number} sitio
+     * @returns {string | undefined}
+     */
+    sinonimos(texto, markdown, sitio) {
+        const val2 = +markdown;
+        const val3 = +sitio;
+        const ptr0 = passStringToWasm0(texto, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.palma_sinonimos(this.__wbg_ptr, ptr0, len0, val2, val3);
+        let v4;
+        if (ret[0] !== 0) {
+            v4 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v4;
+    }
+    /**
+     * `grupos`: el contenido de `sinonimos.txt`. Solo hace falta para `sinonimos`.
+     * @param {string} grupos
+     */
+    tesauro(grupos) {
+        const ptr0 = passStringToWasm0(grupos, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.palma_tesauro(this.__wbg_ptr, ptr0, len0);
+    }
 }
 if (Symbol.dispose) Palma.prototype[Symbol.dispose] = Palma.prototype.free;
 

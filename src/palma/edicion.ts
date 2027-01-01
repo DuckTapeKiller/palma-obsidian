@@ -43,6 +43,18 @@ export function pareja(avisos: Aviso[], a: Aviso): Aviso | null {
 }
 const PARES: Record<string, string> = { '«': '»', '“': '”', '‘': '’', '—': '—' };
 
+/** Todas las comillas que se pueden cambiar en el texto, con su pareja, aunque a esa le toque además mover el punto. */
+export function todasLasComillas(avisos: Aviso[]): Aviso[] {
+  const con = new Set<Aviso>();
+  for (const a of avisos) {
+    if (a.regla !== 'comillas' || a.propuestas.length === 0) continue;
+    con.add(a);
+    const otra = pareja(avisos, a);
+    if (otra) con.add(otra);
+  }
+  return avisos.filter((a) => con.has(a));
+}
+
 /** Junta los avisos de Palma con los del modelo: donde chocan, manda Palma. */
 export function une(palma: Aviso[], modelo: Aviso[]): Aviso[] {
   return [...palma, ...modelo.filter((m) => !palma.some((a) => m.ini < a.fin && a.ini < m.fin))].sort((a, b) => a.ini - b.ini);

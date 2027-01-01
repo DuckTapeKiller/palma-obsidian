@@ -38,6 +38,14 @@ export class Ingles {
      * `buenas`: palabras que se dan por buenas, una por línea.
      */
     revisa(texto: string, sitios: Uint32Array | number[], buenas: string): string;
+    /**
+     * Los sinónimos de la palabra que hay en `sitio`, en la forma que pide la frase, con el mismo JSON que los españoles.
+     */
+    sinonimos(texto: string, sitios: Uint32Array | number[], sitio: number): string | undefined;
+    /**
+     * `grupos`: el contenido de `sinonimos-en.txt`. Solo hace falta para `sinonimos`.
+     */
+    tesauro(grupos: string): void;
 }
 
 export interface InitOutput {
@@ -52,6 +60,8 @@ export interface InitOutput {
     readonly ingles_hondo_prepara: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly ingles_nuevo: (a: number, b: number) => number;
     readonly ingles_revisa: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
+    readonly ingles_sinonimos: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+    readonly ingles_tesauro: (a: number, b: number, c: number) => void;
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

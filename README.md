@@ -10,11 +10,17 @@
 
 <br>
 
-<img src="imagenes/obsidian.png" alt="Palma's card in four Obsidian themes: the default one, Ardoise, Notebook and Halftone">
+<p align="center">
+<a href="https://github.com/DuckTapeKiller/palma/blob/main/imagenes/palma.mp4"><img src="imagenes/video.png" width="800" alt="Watch the video about Palma: 45 seconds, with sound"></a>
+<br>
+<a href="https://github.com/DuckTapeKiller/palma/blob/main/imagenes/palma.mp4">Watch the video</a> (45 seconds, with sound)
+</p>
 
 ## What it does
 
 Palma underlines mistakes in your notes. Click one and a small card explains it and offers the correction. The card takes its colours and fonts from your theme.
+
+<img src="imagenes/obsidian.png" alt="Palma's card in four Obsidian themes: the default one, Brutalist, Aubade and Blade Runner">
 
 Palma works out the language of each sentence by itself, so a note can mix Spanish and English. Each card is written in the language of the sentence it corrects.
 
@@ -23,15 +29,32 @@ Palma works out the language of each sentence by itself, so a note can mix Spani
 | Ayer hable con tu hermano. | Ayer **hablé** con tu hermano. |
 | Haber si vienes mañana. | **A ver** si vienes mañana. |
 | Hubieron muchas personas en la fiesta. | **Hubo** muchas personas en la fiesta. |
+| Depende en el tiempo que haga. | Depende **del** tiempo que haga. |
 | I would of called you yesterday. | I would **have** called you yesterday. |
 | She have a apple in the kitchen. | She **has an** apple in the kitchen. |
 
 In the settings you can choose:
 
 - Your Spanish (Spain, Mexico, the River Plate or the rest of Latin America) and your English (British, American, Canadian, Australian or Indian).
-- «Angled» or “curly” quotation marks in Spanish.
+- «Angled» or “curly” quotation marks in Spanish. The card of any of them can also change all those in the note at once.
 - Spanish or English for the menus.
+- **Desktop only**, if you would rather leave your phone or tablet to its own spelling checker.
 - Which rules you want. Spanish rules can be turned off one by one and English rules by group; the card turns off any single rule.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="imagenes/obsidian-settings-dark.png">
+<img width="740" src="imagenes/obsidian-settings-light.png" alt="Palma's settings in Obsidian: the language of its menus, desktop only, the languages it checks, the variety of Spanish and the quotation marks">
+</picture>
+
+## Synonyms
+
+<img src="imagenes/synonyms.png" alt="The synonyms of the Spanish word canción and of the English word walked, grouped by meaning">
+
+Right-click a word and choose **Synonyms**, or use the command of the same name, which is the way to do it on a phone. Palma lists them by meaning, already in the form the sentence needs: for «son muy rápidas» it offers «veloces», and for «la casa blanca», «el domicilio blanco». In English, “walked” gives “strolled” and “a house” gives “an abode”. The card of a mistake has the same button when the corrected word has synonyms.
+
+Both lists work offline. The Spanish one is the one LibreOffice uses, cleaned up, with about 21,000 words. The English one joins Open English WordNet, which separates the meanings, and the Moby Thesaurus, with entries for about 41,000 words.
+
+Synonyms, **Desktop only** and changing all the quotation marks at once arrive with version 1.0.2.
 
 ## What it is less sure of
 
@@ -51,7 +74,7 @@ Without the models everything else works the same.
 
 ## Commands
 
-There are three: go to the next correction, check or ignore the current note, and turn Palma on or off. You can give each one a shortcut in **Settings → Hotkeys**. Ignoring a note adds `palma: false` to its properties.
+There are four: go to the next correction, show the synonyms of a word, check or ignore the current note, and turn Palma on or off. You can give each one a shortcut in **Settings → Hotkeys**. Ignoring a note adds `palma: false` to its properties.
 
 ## Privacy
 
@@ -67,17 +90,22 @@ The settings page has two links, to the source code and to [Ko-fi](https://ko-fi
 
 You need Obsidian 1.14 or later.
 
+In Obsidian, open **Settings → Community plugins → Browse**, search for **Palma**, install it and turn it on. You can also start from [its page in the directory](https://community.obsidian.md/plugins/palma).
+
+To install it by hand:
+
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](../../releases/latest).
 2. Put them in a folder called `palma` inside `<your vault>/.obsidian/plugins`.
 3. Turn Palma on in **Settings → Community plugins**.
 
-Palma has been tested in Obsidian on a Mac. It is allowed on phones and tablets, but it has not been tried on a real one yet.
+Palma has been tested in Obsidian on a Mac, and there with the screen of an iPhone simulated. It works on phones and tablets, but it has not been tried on a real one yet.
 
 ## Limits
 
 - In a test of 1,000 Spanish sentences kept apart from the ones used to write its rules, Palma gets 748 right without the model. What it misses most are wrong prepositions, adjectives far from their noun and pronouns. The model finds some of those.
 - What it marks as possible is often right as it stands. Read the sentence before you accept.
 - It does not judge style, tone or facts.
+- The plugin is one file of about 20 MB, because it carries its dictionaries. The Standard plan of Obsidian Sync leaves out files over 5 MB, so on that plan you have to install Palma on each device.
 - A short sentence in a language very close to Spanish, such as Portuguese, can be mistaken for Spanish.
 
 If Palma corrects something wrongly or misses a mistake, open an issue with the sentence. That is the most useful help you can give.
@@ -103,11 +131,11 @@ Raise `version` in `manifest.json`. Then, on GitHub, open **Actions → Release*
 
 ## Licence and credits
 
-Palma's code is published under the [Apache 2.0](LICENSE) licence. The Spanish words and models (`palma.dat`) are under CC BY-SA 4.0, and the LanguageTool rules and dictionaries under [LGPL 2.1 or later](licencias/LICENSE-LanguageTool.txt).
+Palma's code is published under the [Apache 2.0](LICENSE) licence. The Spanish words and models (`palma.dat`) are under CC BY-SA 4.0, and the LanguageTool rules and dictionaries under [LGPL 2.1 or later](licencias/LICENSE-LanguageTool.txt), the same licence as the Spanish synonyms, which come from RLA-ES. The English synonyms come from [Open English WordNet](https://en-word.net), under CC BY 4.0 and the [WordNet licence](licencias/LICENSE-WordNet.md), and from the Moby Thesaurus by Grady Ward, in the public domain.
 
 The two small models are derived from other people's work and carry their own terms:
 
 - **Spanish**: a cut-down [BETO](https://github.com/dccuchile/beto), by the University of Chile (CC BY 4.0), trained again on sentences from Tatoeba. It is published under CC BY 4.0. BETO's authors warn that they "are not sure that all the datasets used to train BETO have licenses compatible with CC BY 4.0 (specially for commercial use)". If you plan to use it commercially, check the original texts first.
 - **English**: [DistilBERT](https://huggingface.co/distilbert/distilbert-base-cased), by Hugging Face (Apache 2.0), trained again on UK Hansard, openly licensed news, Wikipedia and Tatoeba. It is published under CC BY-SA 4.0.
 
-Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking and organised its Obsidian plugin in a way this one learnt from. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries, UniMorph, AnCora, Universal Dependencies, Wikipedia and Tatoeba. [NOTICE](NOTICE) has the full credits.
+Palma grew out of [Harper](https://github.com/Automattic/harper), by Automattic, which still does part of the English checking and organised its Obsidian plugin in a way this one learnt from. It also relies on [LanguageTool](https://github.com/languagetool-org/languagetool), the RLA-ES dictionaries and thesaurus, UniMorph, AnCora, Universal Dependencies, Wikipedia and Tatoeba. [NOTICE](NOTICE) has the full credits.

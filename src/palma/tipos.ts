@@ -1,3 +1,12 @@
+/** Los sinónimos de una palabra, por sentidos. Cada uno dice qué trozo sustituye: con «la casa» puede ser también el artículo. */
+export interface Sinonimos {
+  ini: number;
+  fin: number;
+  escrito: string;
+  idioma: 'es' | 'en';
+  grupos: { ini: number; fin: number; texto: string }[][];
+}
+
 /** Un aviso del motor. Las posiciones son índices de cadena de JavaScript. */
 export interface Aviso {
   ini: number;

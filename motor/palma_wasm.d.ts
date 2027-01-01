@@ -40,6 +40,14 @@ export class Palma {
      * Como `revisa`, y además lo que se calla por no estar segura, con `dudoso: true`.
      */
     revisa_a_fondo(texto: string, markdown: boolean): string;
+    /**
+     * Los sinónimos de la palabra que hay en `sitio`, en la forma que pide la frase: `{ini, fin, escrito, grupos: [[{ini, fin, texto}]]}`, o nada si ahí no hay una palabra.
+     */
+    sinonimos(texto: string, markdown: boolean, sitio: number): string | undefined;
+    /**
+     * `grupos`: el contenido de `sinonimos.txt`. Solo hace falta para `sinonimos`.
+     */
+    tesauro(grupos: string): void;
 }
 
 /**
@@ -61,6 +69,8 @@ export interface InitOutput {
     readonly palma_nuevo: (a: number, b: number) => [number, number, number];
     readonly palma_revisa: (a: number, b: number, c: number, d: number) => [number, number];
     readonly palma_revisa_a_fondo: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly palma_sinonimos: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+    readonly palma_tesauro: (a: number, b: number, c: number) => void;
     readonly reglas: () => [number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;

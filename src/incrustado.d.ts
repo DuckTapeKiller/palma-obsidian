@@ -15,6 +15,9 @@ declare module 'incrustado:motor' {
   export const ingles: string;
   /** Las reglas y los diccionarios ingleses de LanguageTool (LGPL). */
   export const reglasIngles: string;
+  /** El tesauro de RLA-ES (LGPL). */
+  export const sinonimos: string;
+  export const sinonimosIngles: string;
 }
 declare module 'incrustado:reglas' {
   const reglas: import('./palma/tipos').Regla[];
