@@ -282,7 +282,7 @@ const REGLAS_EN: Record<string, string> = {
   'punto-final': 'Missing full stop at the end of a paragraph',
   abreviatura: 'Abbreviations without their full stop',
   raya: 'Dashes and hyphens',
-  coma: 'Comma before “pero” and “sino”',
+  coma: 'Commas with “pero”, “sino” and “así que”',
   cifras: 'Dates, times and figures',
   unidades: 'Space between a figure and its symbol',
   minuscula: 'Languages and titles in lower case',

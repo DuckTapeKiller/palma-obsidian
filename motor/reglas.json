@@ -255,7 +255,7 @@
     "id": "coma",
     "clase": "puntuacion",
     "encendida": true,
-    "titulo": "Coma delante de «pero» y «sino»",
+    "titulo": "Comas con «pero», «sino» y «así que»",
     "ejemplo": "quise ir pero llovía → quise ir, pero llovía"
   },
   {
