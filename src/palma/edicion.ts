@@ -55,6 +55,12 @@ export function todasLasComillas(avisos: Aviso[]): Aviso[] {
   return avisos.filter((a) => con.has(a));
 }
 
+/** Lo que se puede cambiar de una vez en el texto: las comillas, o las rayas seguras de los diálogos. */
+export function todosLosIguales(avisos: Aviso[], regla: string): Aviso[] {
+  if (regla === 'comillas') return todasLasComillas(avisos);
+  return regla === 'dialogo' ? avisos.filter((a) => a.regla === regla && !a.dudoso && a.propuestas.length > 0) : [];
+}
+
 /** Junta los avisos de Palma con los del modelo: donde chocan, manda Palma. */
 export function une(palma: Aviso[], modelo: Aviso[]): Aviso[] {
   return [...palma, ...modelo.filter((m) => !palma.some((a) => m.ini < a.fin && a.ini < m.fin))].sort((a, b) => a.ini - b.ini);

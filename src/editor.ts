@@ -1,7 +1,7 @@
 import { type Extension, Prec, type Range, StateEffect, StateField, type Text } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, keymap, showTooltip, type Tooltip, type TooltipView, repositionTooltips, tooltips, ViewPlugin, type ViewUpdate } from '@codemirror/view';
 import { Platform, setIcon } from 'obsidian';
-import { claveDe, iguales, pareja, recoloca, todasLasComillas, une } from './palma/edicion';
+import { claveDe, iguales, pareja, recoloca, todosLosIguales, une } from './palma/edicion';
 import { trazos } from './palma/logo';
 import type { Lectura, Lengua } from './palma/modelo';
 import { idiomaDelAviso, rotulo, texto, type Clave } from './palma/textos';
@@ -215,11 +215,10 @@ function tarjeta(casa: Casa, a: Aviso, foco: boolean): Tooltip {
             vista.dispatch({ effects: abre.of({ sinonimos: s }) });
           });
         });
-        const comillas = a.regla === 'comillas' ? todasLasComillas(vista.state.field(campo).avisos) : [];
-        if (comillas.length > 2) {
-          boton(ps, di('todasComillas'), 'palma-todas', () => {
+        if (todosLosIguales(vista.state.field(campo).avisos, a.regla).length > 2) {
+          boton(ps, di(a.regla === 'dialogo' ? 'todosDialogos' : 'todasComillas'), 'palma-todas', () => {
             // Los avisos viajan con el texto: se vuelven a mirar por si han cambiado. Todo se deshace de una vez.
-            const changes = todasLasComillas(vista.state.field(campo).avisos)
+            const changes = todosLosIguales(vista.state.field(campo).avisos, a.regla)
               .filter((x) => vista.state.sliceDoc(x.ini, x.fin) === x.escrito)
               .map((x) => ({ from: x.ini, to: x.fin, insert: x.propuestas[0] ?? '' }));
             vista.dispatch({ changes, userEvent: 'input.complete', effects: abre.of(null) });

@@ -252,6 +252,13 @@
     "ejemplo": "el libro — el tercero — gustó → el libro —el tercero— gustó"
   },
   {
+    "id": "dialogo",
+    "clase": "puntuacion",
+    "encendida": true,
+    "titulo": "Rayas en los diálogos",
+    "ejemplo": "—Me voy. —dijo Ana → —Me voy —dijo Ana"
+  },
+  {
     "id": "coma",
     "clase": "puntuacion",
     "encendida": true,
